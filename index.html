@@ -32,8 +32,8 @@ input,textarea{width:100%;padding:14px 15px;margin:8px 0;background:var(--bg);co
 .comment-bubble:nth-child(3n+2){background:linear-gradient(110deg,rgba(22,185,212,.12),rgba(59,130,246,.10));border-color:rgba(59,130,246,.18)}
 .comment-bubble:nth-child(3n){background:linear-gradient(110deg,rgba(251,191,36,.12),rgba(236,72,153,.10));border-color:rgba(236,72,153,.18)}
 .comment-author{display:block;font-size:11px;font-weight:900;margin-bottom:3px;color:#a855f7}
-.comment-mention{color:#1685ef!important;font-weight:850;text-decoration:none}
-.comment-mention:hover{text-decoration:underline}
+.comment-mention,.caption-mention{color:#1685ef!important;font-weight:850;text-decoration:none}
+.comment-mention:hover,.caption-mention:hover{text-decoration:underline}
 .comment-compose{display:flex;gap:8px;align-items:center;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
 .comment-compose input{flex:1;min-width:0;margin:0;padding:11px 12px;border-radius:12px;font-size:13px}
 .comment-compose button{margin:0!important;white-space:nowrap;padding:11px 14px}
@@ -41,19 +41,42 @@ input,textarea{width:100%;padding:14px 15px;margin:8px 0;background:var(--bg);co
 @media(max-width:520px){.comment-panel{padding:9px}.comment-list{max-height:215px}.comment-compose{gap:6px}.comment-compose button{padding:10px 11px}}
 
 
-/* Little white InstaVibe cat: walks from the menu side toward the logo */
-header{position:sticky;isolation:isolate}
-.header-cat-walker{position:absolute;z-index:32;right:82px;top:50%;width:42px;height:36px;pointer-events:none;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,0,0,.22));animation:cat-travel 9s ease-in-out infinite alternate}
-.header-cat-walker svg{display:block;width:100%;height:100%;overflow:visible;animation:cat-bob .34s ease-in-out infinite alternate}
-.header-cat-walker .cat-leg{transform-box:fill-box;transform-origin:top center;animation:cat-step .24s ease-in-out infinite alternate}
-.header-cat-walker .cat-tail{transform-box:fill-box;transform-origin:bottom left;animation:cat-tail-swish .7s ease-in-out infinite alternate}
-@keyframes cat-travel{0%{right:82px;transform:translateY(-50%) scaleX(1)}48%{right:calc(100% - 145px);transform:translateY(-50%) scaleX(1)}50%{right:calc(100% - 145px);transform:translateY(-50%) scaleX(-1)}98%{right:82px;transform:translateY(-50%) scaleX(-1)}100%{right:82px;transform:translateY(-50%) scaleX(1)}}
-@keyframes cat-bob{from{translate:0 0}to{translate:0 -2px}}
-@keyframes cat-step{from{rotate:-18deg}to{rotate:18deg}}
-@keyframes cat-tail-swish{from{rotate:-12deg}to{rotate:18deg}}
-@media(max-width:520px){.header-cat-walker{width:34px;height:30px;right:78px;animation-duration:8s}}
+/* White cat wandering playfully around the InstaVibe header */
+header{position:sticky;isolation:isolate;overflow:visible}
+.header-cat-walker{position:absolute;z-index:32;right:84px;top:50%;width:42px;height:36px;pointer-events:none;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,0,0,.24));animation:cat-wander 16s ease-in-out infinite}
+.header-cat-walker svg{display:block;width:100%;height:100%;overflow:visible;animation:cat-bob .32s ease-in-out infinite alternate}
+.header-cat-walker .cat-leg{transform-box:fill-box;transform-origin:top center;animation:cat-step .22s ease-in-out infinite alternate}
+.header-cat-walker .cat-tail{transform-box:fill-box;transform-origin:bottom left;animation:cat-tail-swish .65s ease-in-out infinite alternate}
+@keyframes cat-wander{
+  0%,7%{right:84px;top:52%;transform:rotate(0deg) scale(1)}
+  16%{right:calc(100% - 142px);top:35%;transform:rotate(-9deg) scale(1)}
+  25%{right:calc(100% - 145px);top:64%;transform:rotate(8deg) scaleX(-1)}
+  34%{right:calc(100% - 190px);top:51%;transform:rotate(-4deg) scaleX(-1)}
+  43%{right:calc(100% - 190px);top:51%;transform:rotate(0deg) scaleX(-1)}
+  53%{right:calc(100% - 145px);top:34%;transform:rotate(-12deg) scaleX(-1)}
+  64%{right:82px;top:62%;transform:rotate(7deg) scaleX(1)}
+  73%{right:42px;top:48%;transform:rotate(-5deg) scaleX(1)}
+  82%{right:115px;top:33%;transform:rotate(9deg) scaleX(-1)}
+  91%,100%{right:84px;top:52%;transform:rotate(0deg) scaleX(1)}
+}
+@keyframes cat-bob{from{translate:0 0}to{translate:0 -2.5px}}
+@keyframes cat-step{from{rotate:-24deg}to{rotate:24deg}}
+@keyframes cat-tail-swish{from{rotate:-18deg}to{rotate:25deg}}
+@media(max-width:520px){
+  .header-cat-walker{width:34px;height:30px;animation-duration:14s}
+  @keyframes cat-wander{
+    0%,7%{right:76px;top:52%;transform:rotate(0deg) scale(1)}
+    16%{right:calc(100% - 116px);top:34%;transform:rotate(-9deg) scale(1)}
+    25%{right:calc(100% - 118px);top:65%;transform:rotate(8deg) scaleX(-1)}
+    34%,43%{right:calc(100% - 145px);top:51%;transform:rotate(0deg) scaleX(-1)}
+    53%{right:calc(100% - 116px);top:34%;transform:rotate(-12deg) scaleX(-1)}
+    64%{right:74px;top:63%;transform:rotate(7deg) scaleX(1)}
+    73%{right:36px;top:48%;transform:rotate(-5deg) scaleX(1)}
+    82%{right:94px;top:34%;transform:rotate(9deg) scaleX(-1)}
+    91%,100%{right:76px;top:52%;transform:rotate(0deg) scaleX(1)}
+  }
+}
 @media(prefers-reduced-motion:reduce){.header-cat-walker,.header-cat-walker svg,.header-cat-walker .cat-leg,.header-cat-walker .cat-tail{animation:none!important}}
-
 </style>
 </head>
 
@@ -342,7 +365,7 @@ async function loadFeed() {
     const image = document.createElement("img");
     image.src = p.image_url; image.alt = "Post image"; image.loading = "lazy";
     const caption = document.createElement("div");
-    caption.className = "caption"; caption.textContent = p.caption || "";
+    caption.className = "caption"; appendCommentText(caption, p.caption || "");
 
     const likeBtn = document.createElement("button");
     likeBtn.type = "button";
@@ -385,7 +408,7 @@ async function loadFeed() {
       for (const piece of pieces) {
         if (/^@[A-Za-z0-9._]{1,30}$/.test(piece)) {
           const link = document.createElement("a");
-          link.className = "comment-mention";
+          link.className = "comment-mention caption-mention";
           link.href = "https://www.instagram.com/" + piece.slice(1) + "/";
           link.target = "_blank";
           link.rel = "noopener noreferrer";
