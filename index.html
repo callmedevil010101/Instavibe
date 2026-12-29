@@ -4,557 +4,264 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>InstaVibe - Social Gallery</title>
+<title>InstaVibe</title>
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Segoe UI', sans-serif;
-}
-
-body {
-  background: #f5f2ff;
-  color: #25213b;
-}
-
-header {
-  background: white;
-  padding: 16px 6%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  box-shadow: 0 5px 25px #00000008;
-}
-
-.logo {
-  font-size: 26px;
-  font-weight: 900;
-  background: linear-gradient(45deg,#7c3aed,#ec4899,#f59e0b);
-  -webkit-background-clip: text;
-  color: transparent;
-}
-
-.search {
-  padding: 12px 18px;
-  border: none;
-  outline: none;
-  background: #f3efff;
-  border-radius: 30px;
-  width: 220px;
-}
-
-.admin-btn {
-  padding: 12px 18px;
-  background: linear-gradient(45deg,#7c3aed,#ec4899);
-  color: white;
-  border: none;
-  border-radius: 30px;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-.container {
-  max-width: 1050px;
-  margin: 30px auto;
-  padding: 0 15px;
-  display: grid;
-  grid-template-columns: minmax(0,1fr) 280px;
-  gap: 25px;
-}
-
-.card {
-  background: white;
-  border-radius: 25px;
-  padding: 22px;
-  margin-bottom: 22px;
-  box-shadow: 0 8px 35px #5b21b008;
-}
-
-.hero {
-  background: linear-gradient(135deg,#7c3aed,#ec4899,#fb7185);
-  color: white;
-  border-radius: 25px;
-  padding: 30px;
-  margin-bottom: 22px;
-}
-
-.hero h2 {
-  font-size: 27px;
-  margin-bottom: 10px;
-}
-
-.hero p {
-  opacity: .9;
-}
-
-.stories {
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
-  padding: 5px 0 15px;
-}
-
-.story {
-  text-align: center;
-  min-width: 65px;
-  font-size: 12px;
-}
-
-.story img {
-  width: 62px;
-  height: 62px;
-  border-radius: 50%;
-  object-fit: cover;
-  padding: 3px;
-  border: 3px solid #ec4899;
-  margin-bottom: 6px;
-}
-
-.post-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 15px;
-}
-
-.avatar {
-  width: 45px;
-  height: 45px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: linear-gradient(45deg,#7c3aed,#ec4899);
-}
-
-.post-header small {
-  color: #888;
-}
-
-.post-image {
-  width: 100%;
-  max-height: 550px;
-  object-fit: cover;
-  border-radius: 20px;
-  display: block;
-}
-
-.actions {
-  display: flex;
-  gap: 15px;
-  margin: 15px 0;
-}
-
-.actions button {
-  font-size: 25px;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-
-.caption {
-  margin-top: 10px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.admin-panel {
-  display: none;
-}
-
-.admin-panel h3 {
-  margin-bottom: 15px;
-}
-
-.admin-panel input,
-.admin-panel textarea {
-  width: 100%;
-  padding: 14px;
-  border-radius: 14px;
-  border: 1px solid #e8e2f5;
-  outline: none;
-  margin-bottom: 12px;
-  background: #faf8ff;
-}
-
-.admin-panel textarea {
-  resize: vertical;
-  min-height: 90px;
-}
-
-.publish {
-  width: 100%;
-  padding: 15px;
-  background: linear-gradient(45deg,#7c3aed,#ec4899);
-  border: none;
-  border-radius: 15px;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.logout {
-  background: #eee;
-  color: #333;
-  padding: 10px 15px;
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-  margin-bottom: 15px;
-}
-
-.suggest {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 18px 0;
-}
-
-.suggest img {
-  width: 43px;
-  height: 43px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.suggest small {
-  color: #888;
-}
-
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #888;
-  font-size: 13px;
-}
-
-@media(max-width:750px) {
-  header {
-    padding: 14px;
-    gap: 10px;
-  }
-
-  .logo {
-    font-size: 20px;
-  }
-
-  .search {
-    width: 105px;
-    padding: 10px;
-  }
-
-  .admin-btn {
-    padding: 10px;
-    font-size: 12px;
-  }
-
-  .container {
-    display: block;
-    margin: 15px auto;
-  }
-
-  .sidebar {
-    display: none;
-  }
-
-  .card {
-    padding: 16px;
-    border-radius: 20px;
-  }
-
-  .hero {
-    padding: 23px;
-  }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b12;color:white;font-family:Arial,sans-serif}
+header{background:#151522;padding:18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}
+.logo{font-size:25px;font-weight:bold;background:linear-gradient(90deg,#ff00cc,#7b61ff,#00ddff);-webkit-background-clip:text;color:transparent}
+button{background:linear-gradient(90deg,#ff00cc,#7b61ff);color:white;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;font-weight:bold;margin:4px}
+input,textarea{width:100%;padding:12px;margin:7px 0;background:#191925;color:white;border:1px solid #33334a;border-radius:8px}
+.container{max-width:500px;margin:20px auto;padding:12px}
+.panel,.post{background:#151522;border:1px solid #292940;border-radius:12px;padding:15px;margin-bottom:20px}
+.post img{width:100%;max-height:500px;object-fit:contain;background:#08080c;border-radius:8px}
+.post-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(45deg,#ff00cc,#00ddff);display:flex;align-items:center;justify-content:center;font-weight:bold}
+.caption{margin:12px 0}
+.hidden{display:none}
+h2{color:#dd7aff}
 </style>
 </head>
 
 <body>
-
 <header>
-  <div class="logo">InstaVibe ✨</div>
-  <input class="search" id="search" placeholder="🔍 Search">
-  <button class="admin-btn" onclick="adminLogin()">Admin 🔐</button>
+<div class="logo">InstaVibe ✨</div>
+<button id="logoutBtn" class="hidden">Logout</button>
 </header>
 
 <div class="container">
 
-<main>
-
-  <div class="hero">
-    <h2>Welcome to InstaVibe ✨</h2>
-    <p>Discover beautiful moments, one photo at a time.</p>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-bottom:15px">🌟 Community</h3>
-
-    <div class="stories">
-      <div class="story">
-        <img src="https://i.pravatar.cc/100?img=11">
-        <p>Admin</p>
-      </div>
-      <div class="story">
-        <img src="https://i.pravatar.cc/100?img=12">
-        <p>Rahul</p>
-      </div>
-      <div class="story">
-        <img src="https://i.pravatar.cc/100?img=21">
-        <p>Priya</p>
-      </div>
-      <div class="story">
-        <img src="https://i.pravatar.cc/100?img=33">
-        <p>Aman</p>
-      </div>
-      <div class="story">
-        <img src="https://i.pravatar.cc/100?img=44">
-        <p>Neha</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- ADMIN UPLOAD PANEL -->
-
-  <div class="card admin-panel" id="adminPanel">
-
-    <h3>🚀 Admin Creator Studio</h3>
-
-    <button class="logout" onclick="adminLogout()">Logout Admin</button>
-
-    <input id="username" placeholder="Username">
-
-    <label>Profile Picture</label>
-    <input id="profilePhoto" type="file" accept="image/*">
-
-    <label>Post Photo</label>
-    <input id="photo" type="file" accept="image/*">
-
-    <textarea id="caption" placeholder="Write your caption..."></textarea>
-
-    <button class="publish" onclick="addPost()">＋ Publish Public Post</button>
-
-  </div>
-
-  <!-- PUBLIC FEED -->
-
-  <div id="feed">
-
-    <div class="card post">
-
-      <div class="post-header">
-        <img class="avatar" src="https://i.pravatar.cc/100?img=12">
-        <div>
-          <b>rahul_king</b><br>
-          <small>Public post ✨</small>
-        </div>
-      </div>
-
-      <img class="post-image"
-           src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900"
-           alt="Beautiful nature">
-
-      <div class="actions">
-        <button onclick="like(this)">🤍</button>
-        <button onclick="comment(this)">💬</button>
-        <button onclick="alert('Saved!')">🔖</button>
-      </div>
-
-      <b class="likes">128 likes</b>
-
-      <p class="caption">
-        <b>rahul_king</b> Enjoying the beautiful day 🌸
-      </p>
-
-    </div>
-
-  </div>
-
-</main>
-
-<aside class="sidebar">
-
-  <div class="card">
-    <h3>👥 Popular Creators</h3>
-
-    <div class="suggest">
-      <img src="https://i.pravatar.cc/100?img=22">
-      <div><b>devil_gaming</b><br><small>Creator</small></div>
-    </div>
-
-    <div class="suggest">
-      <img src="https://i.pravatar.cc/100?img=32">
-      <div><b>its_aman</b><br><small>Photography</small></div>
-    </div>
-
-    <div class="suggest">
-      <img src="https://i.pravatar.cc/100?img=45">
-      <div><b>queen_priya</b><br><small>Community</small></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>About InstaVibe</h3>
-    <p style="margin-top:10px;color:#888;line-height:1.6">
-      A beautiful public photo gallery made for sharing moments.
-    </p>
-  </div>
-
-</aside>
+<div class="panel" id="authPanel">
+<h2>Welcome to InstaVibe</h2>
+<p>Create account or login</p>
+<input id="username" placeholder="Username (for signup)">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button id="signupBtn">Sign Up</button>
+<button id="loginBtn">Login</button>
+<p id="authMsg"></p>
 </div>
 
-<footer>InstaVibe © 2026 · Made with ❤️</footer>
+<div class="panel hidden" id="adminPanel">
+<h2>Admin Upload 📸</h2>
+<input id="postUsername" placeholder="Username">
+<input id="profilePhoto" type="file" accept="image/*">
+<input id="photo" type="file" accept="image/*">
+<textarea id="caption" placeholder="Write your caption..."></textarea>
+<button id="uploadBtn">Upload Post</button>
+<p id="uploadMsg"></p>
+</div>
 
-<script>
+<h2>Explore Feed 🌍</h2>
+<div id="feed">Loading posts...</div>
+</div>
 
-// DEMO ONLY - NOT SECURE FOR A LIVE WEBSITE
-const ADMIN_PASSWORD = "devil123";
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
-function adminLogin() {
-  const password = prompt("Enter Admin Password:");
+import {
+getAuth,createUserWithEmailAndPassword,
+signInWithEmailAndPassword,signOut,onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
-  if(password === ADMIN_PASSWORD) {
-    document.getElementById("adminPanel").style.display = "block";
-    alert("Welcome Admin 🔥");
-  } else if(password !== null) {
-    alert("Wrong Password!");
-  }
-}
+import {
+getFirestore,collection,addDoc,getDocs,
+query,orderBy,doc,updateDoc,arrayUnion,
+arrayRemove,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-function adminLogout() {
-  document.getElementById("adminPanel").style.display = "none";
-}
+import {
+getStorage,ref,uploadBytes,getDownloadURL
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
 
-function addPost() {
+const firebaseConfig = {
+  apiKey: "AIzaSyDG-aOKL2tyM9RN0ZWMO-AD39rG1-0Aj4Y",
+  authDomain: "instavibe-2b758.firebaseapp.com",
+  projectId: "instavibe-2b758",
+  storageBucket: "instavibe-2b758.firebasestorage.app",
+  messagingSenderId: "841362985815",
+  appId: "1:841362985815:web:c569df026c615b6819e412"
+};
 
-  const username = document.getElementById("username").value.trim() || "Admin";
-  const caption = document.getElementById("caption").value.trim();
-  const photo = document.getElementById("photo").files[0];
-  const profile = document.getElementById("profilePhoto").files[0];
+// Signup ke baad apni UID yahan set karna
+const ADMIN_UID = "YOUR_ADMIN_UID";
 
-  if(!photo) {
-    alert("Please select a photo!");
-    return;
-  }
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const storage=getStorage(app);
+const $=id=>document.getElementById(id);
+let currentUser=null;
 
-  if(!photo.type.startsWith("image/")) {
-    alert("Select a valid image!");
-    return;
-  }
+$("signupBtn").onclick=async()=>{
+try{
+const name=$("username").value.trim();
+const email=$("email").value.trim();
+const password=$("password").value;
+if(!name)return alert("Enter username");
 
-  if(profile && !profile.type.startsWith("image/")) {
-    alert("Select a valid profile picture!");
-    return;
-  }
+const result=await createUserWithEmailAndPassword(auth,email,password);
 
-  const postURL = URL.createObjectURL(photo);
-
-  const profileURL = profile
-    ? URL.createObjectURL(profile)
-    : "https://i.pravatar.cc/100?img=11";
-
-  const post = document.createElement("div");
-  post.className = "card post";
-
-  const head = document.createElement("div");
-  head.className = "post-header";
-
-  const avatar = document.createElement("img");
-  avatar.className = "avatar";
-  avatar.src = profileURL;
-
-  const details = document.createElement("div");
-
-  const name = document.createElement("b");
-  name.textContent = username;
-
-  const time = document.createElement("small");
-  time.textContent = "Admin post · Just now";
-
-  details.append(name, document.createElement("br"), time);
-  head.append(avatar, details);
-
-  const image = document.createElement("img");
-  image.className = "post-image";
-  image.src = postURL;
-
-  const actions = document.createElement("div");
-  actions.className = "actions";
-
-  const likeBtn = document.createElement("button");
-  likeBtn.textContent = "🤍";
-  likeBtn.onclick = function() { like(this); };
-
-  const commentBtn = document.createElement("button");
-  commentBtn.textContent = "💬";
-  commentBtn.onclick = function() { comment(this); };
-
-  const saveBtn = document.createElement("button");
-  saveBtn.textContent = "🔖";
-  saveBtn.onclick = function() { alert("Saved!"); };
-
-  actions.append(likeBtn, commentBtn, saveBtn);
-
-  const likes = document.createElement("b");
-  likes.className = "likes";
-  likes.textContent = "0 likes";
-
-  const text = document.createElement("p");
-  text.className = "caption";
-
-  const captionName = document.createElement("b");
-  captionName.textContent = username;
-
-  text.append(captionName, document.createTextNode(" " + caption));
-
-  post.append(head, image, actions, likes, text);
-
-  document.getElementById("feed").prepend(post);
-
-  document.getElementById("username").value = "";
-  document.getElementById("photo").value = "";
-  document.getElementById("profilePhoto").value = "";
-  document.getElementById("caption").value = "";
-}
-
-function like(button) {
-
-  const likes = button.closest(".post").querySelector(".likes");
-  let count = parseInt(likes.textContent) || 0;
-
-  if(button.textContent === "🤍") {
-    button.textContent = "❤️";
-    likes.textContent = (count + 1) + " likes";
-  } else {
-    button.textContent = "🤍";
-    likes.textContent = Math.max(0,count - 1) + " likes";
-  }
-}
-
-function comment(button) {
-  const text = prompt("Write your comment:");
-
-  if(text) {
-    alert("Comment added: " + text);
-  }
-}
-
-document.getElementById("search").addEventListener("input",function() {
-
-  const query = this.value.toLowerCase();
-
-  document.querySelectorAll(".post").forEach(post => {
-    post.style.display =
-      post.textContent.toLowerCase().includes(query)
-      ? ""
-      : "none";
-  });
-
+await addDoc(collection(db,"users"),{
+uid:result.user.uid,
+username:name,
+createdAt:serverTimestamp()
 });
 
-</script>
+$("authMsg").textContent="Account created!";
+}catch(e){alert(e.message)}
+};
 
+$("loginBtn").onclick=async()=>{
+try{
+await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+}catch(e){alert(e.message)}
+};
+
+$("logoutBtn").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,user=>{
+currentUser=user;
+$("authPanel").classList.toggle("hidden",!!user);
+$("logoutBtn").classList.toggle("hidden",!user);
+$("adminPanel").classList.toggle("hidden",!user||user.uid!==ADMIN_UID);
+loadFeed();
+});
+
+$("uploadBtn").onclick=async()=>{
+try{
+if(!currentUser||currentUser.uid!==ADMIN_UID)return alert("Admin only!");
+
+const file=$("photo").files[0];
+const profile=$("profilePhoto").files[0];
+const username=$("postUsername").value.trim();
+const caption=$("caption").value.trim();
+
+if(!file||!username)return alert("Select photo and enter username");
+if(file.size>5*1024*1024)return alert("Photo must be under 5 MB");
+
+$("uploadMsg").textContent="Uploading...";
+
+const photoRef=ref(storage,"posts/"+currentUser.uid+"/"+Date.now()+"_"+file.name);
+await uploadBytes(photoRef,file);
+const imageUrl=await getDownloadURL(photoRef);
+
+let profileUrl="";
+if(profile){
+const profileRef=ref(storage,"profiles/"+currentUser.uid+"/"+Date.now()+"_"+profile.name);
+await uploadBytes(profileRef,profile);
+profileUrl=await getDownloadURL(profileRef);
+}
+
+await addDoc(collection(db,"posts"),{
+uid:currentUser.uid,
+username,
+profileUrl,
+imageUrl,
+caption,
+likes:[],
+comments:[],
+createdAt:serverTimestamp()
+});
+
+$("uploadMsg").textContent="Post uploaded!";
+$("photo").value="";
+$("profilePhoto").value="";
+$("caption").value="";
+loadFeed();
+}catch(e){$("uploadMsg").textContent=e.message}
+};
+
+async function loadFeed(){
+try{
+const feed=$("feed");
+feed.innerHTML="Loading posts...";
+const snap=await getDocs(query(collection(db,"posts"),orderBy("createdAt","desc")));
+feed.innerHTML="";
+
+snap.forEach(item=>{
+const p=item.data(),id=item.id;
+const post=document.createElement("div");
+post.className="post";
+
+const header=document.createElement("div");
+header.className="post-header";
+
+const avatar=document.createElement("div");
+avatar.className="avatar";
+avatar.textContent=(p.username||"U")[0].toUpperCase();
+
+if(p.profileUrl){
+const av=document.createElement("img");
+av.src=p.profileUrl;
+av.style.width="40px";
+av.style.height="40px";
+av.style.borderRadius="50%";
+avatar.replaceWith(av);
+}
+
+const name=document.createElement("b");
+name.textContent=p.username||"User";
+header.append(avatar,name);
+
+const image=document.createElement("img");
+image.src=p.imageUrl;
+image.alt="Post image";
+
+const caption=document.createElement("div");
+caption.className="caption";
+caption.textContent=p.caption||"";
+
+const likeBtn=document.createElement("button");
+const liked=currentUser&&(p.likes||[]).includes(currentUser.uid);
+likeBtn.textContent=liked?"❤️ Liked":"🤍 Like";
+
+likeBtn.onclick=async()=>{
+if(!currentUser)return alert("Login to like");
+await updateDoc(doc(db,"posts",id),{
+likes:liked?arrayRemove(currentUser.uid):arrayUnion(currentUser.uid)
+});
+loadFeed();
+};
+
+const likes=document.createElement("p");
+likes.textContent="❤️ "+(p.likes||[]).length+" Likes";
+
+const commentInput=document.createElement("input");
+commentInput.placeholder="Write a comment...";
+
+const commentBtn=document.createElement("button");
+commentBtn.textContent="Comment";
+
+commentBtn.onclick=async()=>{
+if(!currentUser)return alert("Login to comment");
+const text=commentInput.value.trim();
+if(!text)return;
+await updateDoc(doc(db,"posts",id),{
+comments:arrayUnion({
+uid:currentUser.uid,
+username:currentUser.email,
+text
+})
+});
+loadFeed();
+};
+
+const comments=document.createElement("div");
+(p.comments||[]).forEach(c=>{
+const line=document.createElement("p");
+line.textContent=(c.username||"User")+": "+c.text;
+comments.appendChild(line);
+});
+
+post.append(header,image,caption,likeBtn,likes,commentInput,commentBtn,comments);
+feed.appendChild(post);
+});
+
+if(snap.empty)feed.textContent="No posts yet!";
+}catch(e){$("feed").textContent="Feed error: "+e.message}
+}
+</script>
 </body>
 </html>
