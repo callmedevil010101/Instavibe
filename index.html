@@ -74,491 +74,280 @@ input,textarea{width:100%;padding:14px 15px;margin:8px 0;background:var(--bg);co
 </main>
 
 <script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+/* 1) Paste your Supabase project URL and anon/publishable key here.
+   Never put a service_role or secret key in this public HTML. */
+const SUPABASE_URL = "https://ruspcdzkzzzljxuyxuyg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_inXo6Z1kS-CurioHLVNaXA_TxX5Wf0e";
 
-import {
-getAuth,
-createUserWithEmailAndPassword,
-signInWithEmailAndPassword,
-signOut,
-onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+/* 2) Set this to the email address of the account that should be allowed
+   to upload posts. This is only a UI check; enforce admin permissions in RLS too. */
+const ADMIN_EMAIL = "callmedevil010101@gmail.com";
 
-import {
-getFirestore,
-collection,
-addDoc,
-getDocs,
-query,
-orderBy,
-doc,
-updateDoc,
-arrayUnion,
-arrayRemove,
-serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
-
-/* FIREBASE CONFIG */
-
-const firebaseConfig = {
-  apiKey: "AIzaSyDG-aOKL2tyM9RN0ZWMO-AD39rG1-0Aj4Y",
-  authDomain: "instavibe-2b758.firebaseapp.com",
-  projectId: "instavibe-2b758",
-  storageBucket: "instavibe-2b758.firebasestorage.app",
-  messagingSenderId: "841362985815",
-  appId: "1:841362985815:web:c569df026c615b6819e412"
-};
-
-
-/* ADMIN UID */
-
-const ADMIN_UID = "twqaF0624JU0LA5hgqQT6yHUCj42";
-
-
-/* CLOUDINARY CONFIG */
-
+/* Existing Cloudinary unsigned upload configuration */
 const CLOUDINARY_CLOUD_NAME = "m0i3aics";
 const CLOUDINARY_UPLOAD_PRESET = "instavibe_upload";
 
-
-/* INITIALIZE */
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
 const $ = id => document.getElementById(id);
-
+const configured = !SUPABASE_URL.startsWith("PASTE_") &&
+                   !SUPABASE_ANON_KEY.startsWith("PASTE_");
+const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let currentUser = null;
 
-/* THEME + NAVIGATION */
 const root = document.documentElement;
 const savedTheme = localStorage.getItem("instavibe-theme") || "light";
 root.dataset.theme = savedTheme;
 $("themeToggle").textContent = savedTheme === "dark" ? "🌙" : "☀️";
 $("themeToggle").onclick = () => {
-    const next = root.dataset.theme === "dark" ? "light" : "dark";
-    root.dataset.theme = next;
-    localStorage.setItem("instavibe-theme", next);
-    $("themeToggle").textContent = next === "dark" ? "🌙" : "☀️";
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  root.dataset.theme = next;
+  localStorage.setItem("instavibe-theme", next);
+  $("themeToggle").textContent = next === "dark" ? "🌙" : "☀️";
 };
 $("menuToggle").onclick = () => {
-    const open = $("menuPop").classList.toggle("open");
-    $("menuToggle").setAttribute("aria-expanded", String(open));
+  const open = $("menuPop").classList.toggle("open");
+  $("menuToggle").setAttribute("aria-expanded", String(open));
 };
-function closeMenu(){ $("menuPop").classList.remove("open"); $("menuToggle").setAttribute("aria-expanded","false"); }
-$("authMenuBtn").onclick = () => {
-    if(currentUser){ alert("You are already logged in."); closeMenu(); return; }
-    $("authPanel").classList.toggle("hidden");
-    if(!$("authPanel").classList.contains("hidden")) $("authPanel").scrollIntoView({behavior:"smooth",block:"start"});
-    closeMenu();
-};
-$("feedMenuBtn").onclick = () => { $("feed").scrollIntoView({behavior:"smooth",block:"start"}); closeMenu(); };
-$("adminMenuBtn").onclick = () => { $("adminPanel").scrollIntoView({behavior:"smooth",block:"start"}); closeMenu(); };
-document.addEventListener("click", event => { if(!event.target.closest(".menu-wrap")) closeMenu(); });
-
-
-/* CLOUDINARY IMAGE UPLOAD */
-
-async function uploadToCloudinary(file){
-
-    const formData = new FormData();
-
-    formData.append("file", file);
-    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-
-    const response = await fetch(
-        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
-        {
-            method: "POST",
-            body: formData
-        }
-    );
-
-    const data = await response.json();
-
-    if(!response.ok){
-        throw new Error(
-            data.error?.message || "Cloudinary upload failed"
-        );
-    }
-
-    return data.secure_url;
+function closeMenu() {
+  $("menuPop").classList.remove("open");
+  $("menuToggle").setAttribute("aria-expanded", "false");
 }
-
-
-/* SIGN UP */
-
-$("signupBtn").onclick = async () => {
-
-    try{
-
-        const name = $("username").value.trim();
-        const email = $("email").value.trim();
-        const password = $("password").value;
-
-        if(!name) return alert("Enter username");
-        if(!email) return alert("Enter email");
-        if(password.length < 6)
-            return alert("Password must be at least 6 characters");
-
-        const result = await createUserWithEmailAndPassword(
-            auth,
-            email,
-            password
-        );
-
-        await addDoc(collection(db,"users"),{
-            uid: result.user.uid,
-            username: name,
-            createdAt: serverTimestamp()
-        });
-
-        $("authMsg").textContent = "Account created successfully!";
-
-    }catch(e){
-        alert(e.message);
-    }
+$("authMenuBtn").onclick = () => {
+  if (currentUser) { alert("You are already logged in."); closeMenu(); return; }
+  $("authPanel").classList.toggle("hidden");
+  if (!$("authPanel").classList.contains("hidden"))
+    $("authPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  closeMenu();
 };
-
-
-/* LOGIN */
-
-$("loginBtn").onclick = async () => {
-
-    try{
-
-        await signInWithEmailAndPassword(
-            auth,
-            $("email").value.trim(),
-            $("password").value
-        );
-
-    }catch(e){
-        alert(e.message);
-    }
+$("feedMenuBtn").onclick = () => {
+  $("feed").scrollIntoView({behavior:"smooth",block:"start"}); closeMenu();
 };
-
-
-/* LOGOUT */
-
-$("logoutBtn").onclick = () => signOut(auth);
-
-
-/* AUTH STATE */
-
-onAuthStateChanged(auth, user => {
-
-    currentUser = user;
-
-    $("authPanel").classList.add("hidden");
-    $("authMenuBtn").classList.toggle("hidden", !!user);
-    $("logoutBtn").classList.toggle("hidden", !user);
-    $("adminMenuBtn").classList.toggle("hidden", !user || user.uid !== ADMIN_UID);
-
-    $("adminPanel").classList.toggle(
-        "hidden",
-        !user || user.uid !== ADMIN_UID
-    );
-
-    loadFeed();
+$("adminMenuBtn").onclick = () => {
+  $("adminPanel").scrollIntoView({behavior:"smooth",block:"start"}); closeMenu();
+};
+document.addEventListener("click", event => {
+  if (!event.target.closest(".menu-wrap")) closeMenu();
 });
 
-
-/* ADMIN UPLOAD POST */
-
-$("uploadBtn").onclick = async () => {
-
-    try{
-
-        if(!currentUser || currentUser.uid !== ADMIN_UID){
-            return alert("Admin only!");
-        }
-
-        const file = $("photo").files[0];
-        const profile = $("profilePhoto").files[0];
-
-        const username = $("postUsername").value.trim();
-        const caption = $("caption").value.trim();
-
-        if(!file || !username){
-            return alert("Select photo and enter username");
-        }
-
-        if(!file.type.startsWith("image/")){
-            return alert("Please select a valid image");
-        }
-
-        if(file.size > 5 * 1024 * 1024){
-            return alert("Post photo must be under 5 MB");
-        }
-
-        if(profile){
-
-            if(!profile.type.startsWith("image/")){
-                return alert("Select a valid profile image");
-            }
-
-            if(profile.size > 5 * 1024 * 1024){
-                return alert("Profile photo must be under 5 MB");
-            }
-        }
-
-        $("uploadBtn").disabled = true;
-        $("uploadMsg").textContent = "Uploading post image...";
-
-        /* UPLOAD POST IMAGE */
-
-        const imageUrl = await uploadToCloudinary(file);
-
-        /* UPLOAD PROFILE IMAGE */
-
-        let profileUrl = "";
-
-        if(profile){
-
-            $("uploadMsg").textContent = "Uploading profile photo...";
-
-            profileUrl = await uploadToCloudinary(profile);
-        }
-
-        /* SAVE POST IN FIRESTORE */
-
-        $("uploadMsg").textContent = "Saving post...";
-
-        await addDoc(collection(db,"posts"),{
-
-            uid: currentUser.uid,
-            username: username,
-            profileUrl: profileUrl,
-            imageUrl: imageUrl,
-            caption: caption,
-            likes: [],
-            comments: [],
-            createdAt: serverTimestamp()
-
-        });
-
-        $("uploadMsg").textContent = "Post uploaded successfully! 🎉";
-
-        $("photo").value = "";
-        $("profilePhoto").value = "";
-        $("caption").value = "";
-
-        loadFeed();
-
-    }catch(e){
-
-        $("uploadMsg").textContent = "Error: " + e.message;
-
-    }finally{
-
-        $("uploadBtn").disabled = false;
-
-    }
-};
-
-
-/* LOAD FEED */
-
-async function loadFeed(){
-
-    try{
-
-        const feed = $("feed");
-
-        feed.innerHTML = "Loading posts...";
-
-        const snap = await getDocs(
-            query(
-                collection(db,"posts"),
-                orderBy("createdAt","desc")
-            )
-        );
-
-        feed.innerHTML = "";
-
-        snap.forEach(item => {
-
-            const p = item.data();
-            const id = item.id;
-
-            const post = document.createElement("div");
-            post.className = "post";
-
-            /* POST HEADER */
-
-            const header = document.createElement("div");
-            header.className = "post-header";
-
-            let avatar;
-
-            if(p.profileUrl){
-
-                avatar = document.createElement("img");
-                avatar.src = p.profileUrl;
-                avatar.alt = "Profile photo";
-                avatar.style.width = "40px";
-                avatar.style.height = "40px";
-                avatar.style.borderRadius = "50%";
-                avatar.style.objectFit = "cover";
-
-            }else{
-
-                avatar = document.createElement("div");
-                avatar.className = "avatar";
-                avatar.textContent = (p.username || "U")[0].toUpperCase();
-
-            }
-
-            const name = document.createElement("b");
-            name.textContent = p.username || "User";
-
-            header.append(avatar,name);
-
-
-            /* POST IMAGE */
-
-            const image = document.createElement("img");
-            image.src = p.imageUrl;
-            image.alt = "Post image";
-            image.loading = "lazy";
-
-
-            /* CAPTION */
-
-            const caption = document.createElement("div");
-            caption.className = "caption";
-            caption.textContent = p.caption || "";
-
-
-            /* LIKE BUTTON */
-
-            const likeBtn = document.createElement("button");
-
-            const liked = currentUser &&
-                (p.likes || []).includes(currentUser.uid);
-
-            likeBtn.textContent = liked ? "❤️ Liked" : "🤍 Like";
-
-            likeBtn.onclick = async () => {
-
-                if(!currentUser){
-                    return alert("Login to like");
-                }
-
-                try{
-
-                    await updateDoc(doc(db,"posts",id),{
-
-                        likes: liked
-                            ? arrayRemove(currentUser.uid)
-                            : arrayUnion(currentUser.uid)
-
-                    });
-
-                    loadFeed();
-
-                }catch(e){
-                    alert(e.message);
-                }
-            };
-
-
-            /* LIKE COUNT */
-
-            const likes = document.createElement("p");
-            likes.textContent = "❤️ " + (p.likes || []).length + " Likes";
-
-
-            /* COMMENT INPUT */
-
-            const commentInput = document.createElement("input");
-            commentInput.placeholder = "Write a comment...";
-
-
-            /* COMMENT BUTTON */
-
-            const commentBtn = document.createElement("button");
-            commentBtn.textContent = "Comment";
-
-            commentBtn.onclick = async () => {
-
-                if(!currentUser){
-                    return alert("Login to comment");
-                }
-
-                const text = commentInput.value.trim();
-
-                if(!text) return;
-
-                try{
-
-                    await updateDoc(doc(db,"posts",id),{
-
-                        comments: arrayUnion({
-
-                            uid: currentUser.uid,
-                            username: currentUser.email,
-                            text: text
-
-                        })
-
-                    });
-
-                    loadFeed();
-
-                }catch(e){
-                    alert(e.message);
-                }
-            };
-
-
-            /* SHOW COMMENTS */
-
-            const comments = document.createElement("div");
-
-            (p.comments || []).forEach(c => {
-
-                const line = document.createElement("p");
-
-                line.textContent =
-                    (c.username || "User") + ": " + c.text;
-
-                comments.appendChild(line);
-
-            });
-
-
-            post.append(
-                header,
-                image,
-                caption,
-                likeBtn,
-                likes,
-                commentInput,
-                commentBtn,
-                comments
-            );
-
-            feed.appendChild(post);
-
-        });
-
-        if(snap.empty){
-            feed.innerHTML = '<div class="empty-state">✦<br><br>No posts yet — the first vibe is waiting to be shared.</div>';
-        }
-
-    }catch(e){
-
-        $("feed").textContent = "Feed error: " + e.message;
-
-    }
+function showSetupMessage() {
+  $("feed").textContent = "Setup required: add your Supabase URL and anon/publishable key in index.html.";
+  $("authMsg").textContent = "Supabase connection details have not been added yet.";
+}
+function isAdmin(user = currentUser) {
+  return !!user && !!ADMIN_EMAIL && !ADMIN_EMAIL.startsWith("YOUR_") &&
+    (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+}
+function refreshNavigation() {
+  $("authPanel").classList.add("hidden");
+  $("authMenuBtn").classList.toggle("hidden", !!currentUser);
+  $("logoutBtn").classList.toggle("hidden", !currentUser);
+  $("adminMenuBtn").classList.toggle("hidden", !isAdmin());
+  $("adminPanel").classList.toggle("hidden", !isAdmin());
 }
 
+async function uploadToCloudinary(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+    {method:"POST", body:formData}
+  );
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error?.message || "Cloudinary upload failed");
+  return data.secure_url;
+}
+
+$("signupBtn").onclick = async () => {
+  if (!supabase) return showSetupMessage();
+  try {
+    const username = $("username").value.trim();
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    if (!username) return alert("Enter username");
+    if (!email) return alert("Enter email");
+    if (password.length < 6) return alert("Password must be at least 6 characters");
+    const {error} = await supabase.auth.signUp({
+      email, password, options:{data:{username}}
+    });
+    if (error) throw error;
+    $("authMsg").textContent =
+      "Signup submitted. Check your email if email confirmation is enabled, then log in.";
+  } catch (e) { $("authMsg").textContent = e.message; }
+};
+
+$("loginBtn").onclick = async () => {
+  if (!supabase) return showSetupMessage();
+  try {
+    const {error} = await supabase.auth.signInWithPassword({
+      email:$("email").value.trim(), password:$("password").value
+    });
+    if (error) throw error;
+  } catch (e) { $("authMsg").textContent = e.message; }
+};
+
+$("logoutBtn").onclick = async () => {
+  if (!supabase) return;
+  const {error} = await supabase.auth.signOut();
+  if (error) alert(error.message);
+};
+
+async function syncUser() {
+  if (!supabase) { showSetupMessage(); return; }
+  const {data:{session}} = await supabase.auth.getSession();
+  currentUser = session?.user || null;
+  refreshNavigation();
+  await loadFeed();
+}
+if (supabase) {
+  supabase.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || null;
+    refreshNavigation();
+    // Avoid doing Supabase requests inside the auth callback.
+    setTimeout(() => loadFeed(), 0);
+  });
+  syncUser();
+} else {
+  refreshNavigation();
+  showSetupMessage();
+}
+
+$("uploadBtn").onclick = async () => {
+  if (!supabase) return showSetupMessage();
+  try {
+    if (!isAdmin()) return alert("Admin only.");
+    const file = $("photo").files[0];
+    const profile = $("profilePhoto").files[0];
+    const username = $("postUsername").value.trim();
+    const caption = $("caption").value.trim();
+    if (!file || !username) return alert("Select a post photo and enter username.");
+    for (const f of [file, profile].filter(Boolean)) {
+      if (!f.type.startsWith("image/")) return alert("Please select valid image files.");
+      if (f.size > 5 * 1024 * 1024) return alert("Each image must be under 5 MB.");
+    }
+    $("uploadBtn").disabled = true;
+    $("uploadMsg").textContent = "Uploading post image...";
+    const imageUrl = await uploadToCloudinary(file);
+    let profileUrl = "";
+    if (profile) {
+      $("uploadMsg").textContent = "Uploading profile photo...";
+      profileUrl = await uploadToCloudinary(profile);
+    }
+    $("uploadMsg").textContent = "Saving post...";
+    const {error} = await supabase.from("posts").insert({
+      user_id: currentUser.id, username, profile_url:profileUrl,
+      image_url:imageUrl, caption
+    });
+    if (error) throw error;
+    $("uploadMsg").textContent = "Post uploaded successfully! 🎉";
+    $("photo").value = ""; $("profilePhoto").value = ""; $("caption").value = "";
+    await loadFeed();
+  } catch (e) {
+    $("uploadMsg").textContent = "Error: " + e.message;
+  } finally { $("uploadBtn").disabled = false; }
+};
+
+async function loadFeed() {
+  const feed = $("feed");
+  if (!supabase) { showSetupMessage(); return; }
+  feed.textContent = "Loading posts...";
+  const {data:posts, error} = await supabase
+    .from("posts").select("id,user_id,username,profile_url,image_url,caption,created_at")
+    .order("created_at", {ascending:false});
+  if (error) { feed.textContent = "Feed error: " + error.message; return; }
+  feed.innerHTML = "";
+  if (!posts?.length) {
+    feed.innerHTML = '<div class="empty-state">✦<br><br>No posts yet — the first vibe is waiting to be shared.</div>';
+    return;
+  }
+
+  for (const p of posts) {
+    const post = document.createElement("div");
+    post.className = "post";
+    const header = document.createElement("div");
+    header.className = "post-header";
+    let avatar;
+    if (p.profile_url) {
+      avatar = document.createElement("img");
+      avatar.src = p.profile_url; avatar.alt = "Profile photo";
+    } else {
+      avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = (p.username || "U")[0].toUpperCase();
+    }
+    const name = document.createElement("b");
+    name.textContent = p.username || "User";
+    header.append(avatar, name);
+
+    const image = document.createElement("img");
+    image.src = p.image_url; image.alt = "Post image"; image.loading = "lazy";
+    const caption = document.createElement("div");
+    caption.className = "caption"; caption.textContent = p.caption || "";
+
+    const likeBtn = document.createElement("button");
+    const likesLine = document.createElement("p");
+    const commentInput = document.createElement("input");
+    commentInput.placeholder = "Write a comment...";
+    const commentBtn = document.createElement("button");
+    commentBtn.textContent = "Comment";
+    const commentsBox = document.createElement("div");
+
+    async function refreshPostInteractions() {
+      const [{data:likes, error:likeError}, {data:comments, error:commentError}] =
+        await Promise.all([
+          supabase.from("post_likes").select("user_id").eq("post_id", p.id),
+          supabase.from("post_comments").select("id,user_id,username,body,created_at")
+            .eq("post_id", p.id).order("created_at", {ascending:true})
+        ]);
+      if (likeError || commentError) {
+        likesLine.textContent = "Could not load post interactions.";
+        return;
+      }
+      const liked = !!currentUser && likes.some(x => x.user_id === currentUser.id);
+      likeBtn.textContent = liked ? "❤️ Liked" : "🤍 Like";
+      likesLine.textContent = "❤️ " + likes.length + " Likes";
+      commentsBox.innerHTML = "";
+      for (const c of comments) {
+        const line = document.createElement("p");
+        line.textContent = (c.username || "User") + ": " + c.body;
+        commentsBox.appendChild(line);
+      }
+    }
+    likeBtn.onclick = async () => {
+      if (!currentUser) return alert("Login to like.");
+      likeBtn.disabled = true;
+      const {data:existing, error:findError} = await supabase.from("post_likes")
+        .select("user_id").eq("post_id",p.id).eq("user_id",currentUser.id).maybeSingle();
+      if (findError) { alert(findError.message); likeBtn.disabled = false; return; }
+      const result = existing
+        ? await supabase.from("post_likes").delete().eq("post_id",p.id).eq("user_id",currentUser.id)
+        : await supabase.from("post_likes").insert({post_id:p.id,user_id:currentUser.id});
+      if (result.error) alert(result.error.message);
+      await refreshPostInteractions();
+      likeBtn.disabled = false;
+    };
+    commentBtn.onclick = async () => {
+      if (!currentUser) return alert("Login to comment.");
+      const body = commentInput.value.trim();
+      if (!body) return;
+      commentBtn.disabled = true;
+      const {error:commentError} = await supabase.from("post_comments").insert({
+        post_id:p.id, user_id:currentUser.id,
+        username:currentUser.user_metadata?.username || currentUser.email || "User",
+        body
+      });
+      if (commentError) alert(commentError.message);
+      else commentInput.value = "";
+      await refreshPostInteractions();
+      commentBtn.disabled = false;
+    };
+
+    post.append(header,image,caption,likeBtn,likesLine,commentInput,commentBtn,commentsBox);
+    feed.appendChild(post);
+    await refreshPostInteractions();
+  }
+}
 </script>
 
 </body>
