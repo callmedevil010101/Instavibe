@@ -5,11 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>InstaVibe</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b0b12;color:white;font-family:Arial,sans-serif}
-header{background:#151522;padding:18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}
+header{background:#151522;padding:18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
 .logo{font-size:25px;font-weight:bold;background:linear-gradient(90deg,#ff00cc,#7b61ff,#00ddff);-webkit-background-clip:text;color:transparent}
 button{background:linear-gradient(90deg,#ff00cc,#7b61ff);color:white;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;font-weight:bold;margin:4px}
 input,textarea{width:100%;padding:12px;margin:7px 0;background:#191925;color:white;border:1px solid #33334a;border-radius:8px}
@@ -18,20 +17,19 @@ input,textarea{width:100%;padding:12px;margin:7px 0;background:#191925;color:whi
 .post img{width:100%;max-height:500px;object-fit:contain;background:#08080c;border-radius:8px}
 .post-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(45deg,#ff00cc,#00ddff);display:flex;align-items:center;justify-content:center;font-weight:bold}
-.caption{margin:12px 0}
+.caption{margin:12px 0;overflow-wrap:anywhere}
 .hidden{display:none}
 h2{color:#dd7aff}
 </style>
 </head>
-
 <body>
+
 <header>
 <div class="logo">InstaVibe ✨</div>
 <button id="logoutBtn" class="hidden">Logout</button>
 </header>
 
 <div class="container">
-
 <div class="panel" id="authPanel">
 <h2>Welcome to InstaVibe</h2>
 <p>Create account or login</p>
@@ -84,8 +82,7 @@ const firebaseConfig = {
   appId: "1:841362985815:web:c569df026c615b6819e412"
 };
 
-// Signup ke baad apni UID yahan set karna
-const ADMIN_UID = "YOUR_ADMIN_UID";
+const ADMIN_UID = "twqaF0624JU0LA5hgqQT6yHUCj42";
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
@@ -100,6 +97,7 @@ const name=$("username").value.trim();
 const email=$("email").value.trim();
 const password=$("password").value;
 if(!name)return alert("Enter username");
+if(password.length<6)return alert("Password must be at least 6 characters");
 
 const result=await createUserWithEmailAndPassword(auth,email,password);
 
@@ -108,7 +106,6 @@ uid:result.user.uid,
 username:name,
 createdAt:serverTimestamp()
 });
-
 $("authMsg").textContent="Account created!";
 }catch(e){alert(e.message)}
 };
@@ -139,6 +136,7 @@ const username=$("postUsername").value.trim();
 const caption=$("caption").value.trim();
 
 if(!file||!username)return alert("Select photo and enter username");
+if(!file.type.startsWith("image/"))return alert("Please select an image");
 if(file.size>5*1024*1024)return alert("Photo must be under 5 MB");
 
 $("uploadMsg").textContent="Uploading...";
@@ -149,6 +147,8 @@ const imageUrl=await getDownloadURL(photoRef);
 
 let profileUrl="";
 if(profile){
+if(!profile.type.startsWith("image/"))return alert("Select an image for profile");
+if(profile.size>5*1024*1024)return alert("Profile photo must be under 5 MB");
 const profileRef=ref(storage,"profiles/"+currentUser.uid+"/"+Date.now()+"_"+profile.name);
 await uploadBytes(profileRef,profile);
 profileUrl=await getDownloadURL(profileRef);
@@ -188,17 +188,17 @@ post.className="post";
 const header=document.createElement("div");
 header.className="post-header";
 
-const avatar=document.createElement("div");
+let avatar;
+if(p.profileUrl){
+avatar=document.createElement("img");
+avatar.src=p.profileUrl;
+avatar.style.width="40px";
+avatar.style.height="40px";
+avatar.style.borderRadius="50%";
+}else{
+avatar=document.createElement("div");
 avatar.className="avatar";
 avatar.textContent=(p.username||"U")[0].toUpperCase();
-
-if(p.profileUrl){
-const av=document.createElement("img");
-av.src=p.profileUrl;
-av.style.width="40px";
-av.style.height="40px";
-av.style.borderRadius="50%";
-avatar.replaceWith(av);
 }
 
 const name=document.createElement("b");
@@ -219,10 +219,12 @@ likeBtn.textContent=liked?"❤️ Liked":"🤍 Like";
 
 likeBtn.onclick=async()=>{
 if(!currentUser)return alert("Login to like");
+try{
 await updateDoc(doc(db,"posts",id),{
 likes:liked?arrayRemove(currentUser.uid):arrayUnion(currentUser.uid)
 });
 loadFeed();
+}catch(e){alert(e.message)}
 };
 
 const likes=document.createElement("p");
@@ -238,6 +240,7 @@ commentBtn.onclick=async()=>{
 if(!currentUser)return alert("Login to comment");
 const text=commentInput.value.trim();
 if(!text)return;
+try{
 await updateDoc(doc(db,"posts",id),{
 comments:arrayUnion({
 uid:currentUser.uid,
@@ -246,6 +249,7 @@ text
 })
 });
 loadFeed();
+}catch(e){alert(e.message)}
 };
 
 const comments=document.createElement("div");
