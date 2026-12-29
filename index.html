@@ -20,6 +20,26 @@ input,textarea{width:100%;padding:14px 15px;margin:8px 0;background:var(--bg);co
 .post .like-btn:disabled{opacity:.65}.post>p{color:var(--muted);font-size:12px;margin:9px 3px}.post input{margin-top:12px}.post>div:last-child p{font-size:12px;color:var(--muted);background:rgba(121,85,232,.06);padding:9px 11px;border-radius:10px;margin:6px 0}.hidden{display:none!important}#feed:empty:after{content:"The feed is quiet for now. Be the first to share a vibe ✨";display:block;color:var(--muted);text-align:center;padding:36px 12px;border:1px dashed var(--line);border-radius:18px}.empty-state{color:var(--muted);text-align:center;padding:35px 15px;border:1px dashed var(--line);border-radius:18px}
 .credit-strip{overflow:hidden;white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:11px 0;margin:20px 0 12px;color:var(--muted);font-size:12px}.credit-track{display:inline-block;min-width:200%;animation:credits 22s linear infinite}.credit-track span{display:inline-block;padding:0 30px}.credit-track strong{color:#7955e8}.credit-strip:hover .credit-track{animation-play-state:paused}footer{text-align:center;color:var(--muted);font-size:11px;padding:8px 0 35px}footer span{background:linear-gradient(90deg,#ec4899,#7955e8);-webkit-background-clip:text;color:transparent;font-weight:850}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes credits{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(min-width:800px){.container{margin-top:42px}.post{padding:19px}}@media(max-width:520px){header{padding:12px 14px}.logo{font-size:21px}.container{width:min(100% - 22px,790px);margin-top:22px}.panel{padding:19px;border-radius:19px}.post{padding:11px;border-radius:18px}.post>img{border-radius:13px}.section-head h2{font-size:22px}.theme-btn{padding:10px}.menu-btn{padding:10px 12px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Redesigned comment pop-up directly beneath each photo */
+.comment-toggle{display:flex;align-items:center;gap:8px;width:100%;justify-content:center;margin:12px 0 0!important;padding:11px 14px;border:1px solid rgba(139,92,246,.25);border-radius:13px;background:linear-gradient(100deg,rgba(236,72,153,.12),rgba(121,85,232,.13));color:var(--ink);box-shadow:none;font-weight:850}
+.comment-toggle .comment-count{font-size:11px;color:var(--muted);font-weight:700}
+.comment-panel{margin:9px 0 14px;padding:12px;border:1px solid rgba(139,92,246,.22);border-radius:17px;background:linear-gradient(145deg,rgba(236,72,153,.07),rgba(121,85,232,.08),rgba(22,185,212,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.3);animation:rise .2s ease}
+.comment-panel[hidden]{display:none!important}
+.comment-list{display:flex;flex-direction:column;gap:9px;max-height:245px;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 8px;scrollbar-width:thin;scrollbar-color:#b78bfa transparent}
+.comment-list::-webkit-scrollbar{width:6px}.comment-list::-webkit-scrollbar-thumb{background:linear-gradient(#ec4899,#7955e8);border-radius:99px}
+.comment-bubble{width:fit-content;max-width:96%;padding:9px 12px;border-radius:14px 14px 14px 4px;background:linear-gradient(110deg,rgba(236,72,153,.13),rgba(121,85,232,.12));border:1px solid rgba(167,139,250,.2);color:var(--ink);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.comment-bubble:nth-child(3n+2){background:linear-gradient(110deg,rgba(22,185,212,.12),rgba(59,130,246,.10));border-color:rgba(59,130,246,.18)}
+.comment-bubble:nth-child(3n){background:linear-gradient(110deg,rgba(251,191,36,.12),rgba(236,72,153,.10));border-color:rgba(236,72,153,.18)}
+.comment-author{display:block;font-size:11px;font-weight:900;margin-bottom:3px;color:#a855f7}
+.comment-mention{color:#1685ef!important;font-weight:850;text-decoration:none}
+.comment-mention:hover{text-decoration:underline}
+.comment-compose{display:flex;gap:8px;align-items:center;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.comment-compose input{flex:1;min-width:0;margin:0;padding:11px 12px;border-radius:12px;font-size:13px}
+.comment-compose button{margin:0!important;white-space:nowrap;padding:11px 14px}
+.comment-empty{font-size:12px;color:var(--muted);text-align:center;padding:12px}
+@media(max-width:520px){.comment-panel{padding:9px}.comment-list{max-height:215px}.comment-compose{gap:6px}.comment-compose button{padding:10px 11px}}
+
 </style>
 </head>
 
@@ -301,14 +321,53 @@ async function loadFeed() {
     likeBtn.title = "Every tap adds another like";
     likeBtn.setAttribute("aria-label", "Like this post");
     const likesLine = document.createElement("p");
-    const commentInput = document.createElement("input");
-    commentInput.placeholder = "Write a comment...";
-    const commentBtn = document.createElement("button");
-    commentBtn.textContent = "Comment";
+    const commentToggle = document.createElement("button");
+    commentToggle.type = "button";
+    commentToggle.className = "comment-toggle";
+    commentToggle.innerHTML = '💬 View comments <span class="comment-count">· open discussion</span>';
+    const commentPanel = document.createElement("section");
+    commentPanel.className = "comment-panel";
+    commentPanel.hidden = true;
     const commentsBox = document.createElement("div");
+    commentsBox.className = "comment-list";
+    const compose = document.createElement("div");
+    compose.className = "comment-compose";
+    const commentInput = document.createElement("input");
+    commentInput.placeholder = "Add a colourful comment…";
+    commentInput.maxLength = 500;
+    commentInput.setAttribute("aria-label", "Write a comment");
+    const commentBtn = document.createElement("button");
+    commentBtn.type = "button";
+    commentBtn.textContent = "Post";
+    compose.append(commentInput, commentBtn);
+    commentPanel.append(commentsBox, compose);
+    commentToggle.onclick = () => {
+      commentPanel.hidden = !commentPanel.hidden;
+      commentToggle.innerHTML = commentPanel.hidden
+        ? '💬 View comments <span class="comment-count">· open discussion</span>'
+        : '💬 Hide comments <span class="comment-count">· tap to close</span>';
+      if (!commentPanel.hidden) commentInput.focus();
+    };
+
+    function appendCommentText(target, body) {
+      // Convert @handles into safe, clickable Instagram profile links.
+      const pieces = String(body || "").split(/(@[A-Za-z0-9._]{1,30})/g);
+      for (const piece of pieces) {
+        if (/^@[A-Za-z0-9._]{1,30}$/.test(piece)) {
+          const link = document.createElement("a");
+          link.className = "comment-mention";
+          link.href = "https://www.instagram.com/" + piece.slice(1) + "/";
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = piece;
+          target.appendChild(link);
+        } else {
+          target.appendChild(document.createTextNode(piece));
+        }
+      }
+    }
 
     async function refreshPostInteractions() {
-      // Keep the Like control visible even if comments have a separate RLS error.
       likeBtn.textContent = "Like";
       const [likesResult, legacyLikesResult, anonymousCommentsResult, oldCommentsResult] = await Promise.all([
         supabase.from("post_reactions").select("id", {count:"exact", head:true}).eq("post_id", p.id),
@@ -319,25 +378,40 @@ async function loadFeed() {
           .eq("post_id", p.id).order("created_at", {ascending:true})
       ]);
       const likeErrors = [likesResult.error, legacyLikesResult.error].filter(Boolean);
-      if (likeErrors.length) {
-        likesLine.textContent = "Like count unavailable: " + likeErrors[0].message;
-      } else {
-        likesLine.textContent = "❤️ " + ((likesResult.count ?? 0) + (legacyLikesResult.count ?? 0)) + " Likes";
-      }
+      likesLine.textContent = likeErrors.length
+        ? "Like count unavailable: " + likeErrors[0].message
+        : "❤️ " + ((likesResult.count ?? 0) + (legacyLikesResult.count ?? 0)) + " Likes";
+
       commentsBox.innerHTML = "";
       const commentErrors = [anonymousCommentsResult.error, oldCommentsResult.error].filter(Boolean);
       if (commentErrors.length) {
-        const errorLine = document.createElement("p");
-        errorLine.textContent = "Comments unavailable: " + commentErrors[0].message;
+        const errorLine = document.createElement("div");
+        errorLine.className = "comment-empty";
+        errorLine.textContent = "Comments couldn't load: " + commentErrors[0].message;
         commentsBox.appendChild(errorLine);
       } else {
         const comments = [...(oldCommentsResult.data || []), ...(anonymousCommentsResult.data || [])]
           .sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
-        for (const c of comments) {
-          const line = document.createElement("p");
-          line.textContent = (c.username || "Anonymous") + ": " + c.body;
-          commentsBox.appendChild(line);
+        commentToggle.innerHTML = (commentPanel.hidden ? "💬 View comments" : "💬 Hide comments") +
+          ' <span class="comment-count">· ' + comments.length + (comments.length === 1 ? " comment" : " comments") + "</span>";
+        if (!comments.length) {
+          const empty = document.createElement("div");
+          empty.className = "comment-empty";
+          empty.textContent = "No comments yet. Start the conversation ✨";
+          commentsBox.appendChild(empty);
         }
+        for (const c of comments) {
+          const bubble = document.createElement("div");
+          bubble.className = "comment-bubble";
+          const author = document.createElement("span");
+          author.className = "comment-author";
+          author.textContent = c.username || "Anonymous";
+          const body = document.createElement("div");
+          appendCommentText(body, c.body);
+          bubble.append(author, body);
+          commentsBox.appendChild(bubble);
+        }
+        if (!commentPanel.hidden) commentsBox.scrollTop = commentsBox.scrollHeight;
       }
     }
     likeBtn.onclick = async () => {
@@ -378,7 +452,7 @@ async function loadFeed() {
       } catch (e) { if (e.name !== "AbortError") alert("Could not share this post."); }
     };
     post.id = "post-" + p.id;
-    post.append(header,image,caption,likeBtn,likesLine,commentInput,commentBtn,commentsBox,shareBtn);
+    post.append(header,image,commentToggle,commentPanel,caption,likeBtn,likesLine,shareBtn);
     feed.appendChild(post);
     await refreshPostInteractions();
   }
