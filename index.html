@@ -7,37 +7,37 @@
 <title>InstaVibe</title>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b0b12;color:white;font-family:Arial,sans-serif}
-header{background:#151522;padding:18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-.logo{font-size:25px;font-weight:bold;background:linear-gradient(90deg,#ff00cc,#7b61ff,#00ddff);-webkit-background-clip:text;color:transparent}
-button{background:linear-gradient(90deg,#ff00cc,#7b61ff);color:white;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;font-weight:bold;margin:4px}
-button:disabled{opacity:.5;cursor:not-allowed}
-input,textarea{width:100%;padding:12px;margin:7px 0;background:#191925;color:white;border:1px solid #33334a;border-radius:8px}
-.container{max-width:500px;margin:20px auto;padding:12px}
-.panel,.post{background:#151522;border:1px solid #292940;border-radius:12px;padding:15px;margin-bottom:20px}
-.post img{width:100%;max-height:500px;object-fit:contain;background:#08080c;border-radius:8px}
-.post-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(45deg,#ff00cc,#00ddff);display:flex;align-items:center;justify-content:center;font-weight:bold}
-.caption{margin:12px 0;overflow-wrap:anywhere}
-.hidden{display:none}
-h2{color:#dd7aff}
-#authMsg,#uploadMsg{overflow-wrap:anywhere}
+:root{--bg:#080812;--panel:rgba(23,23,42,.78);--line:rgba(255,255,255,.09);--muted:#a6a6c1;--pink:#ff4db8;--violet:#8b5cf6;--cyan:#48d9ff;--radius:22px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,rgba(139,92,246,.18),transparent 34%),radial-gradient(ellipse at 92% 18%,rgba(255,77,184,.12),transparent 30%),var(--bg);color:#f8f7ff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1px}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.15;background-image:radial-gradient(rgba(255,255,255,.22) .65px,transparent .65px);background-size:22px 22px;mask-image:linear-gradient(to bottom,black,transparent 75%)}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:14px max(22px,calc((100vw - 1120px)/2));background:rgba(8,8,18,.76);border-bottom:1px solid var(--line);backdrop-filter:blur(22px)}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1.2px;background:linear-gradient(100deg,#ff70c8,#a78bfa 55%,#54ddff);-webkit-background-clip:text;background-clip:text;color:transparent}.logo:before{content:"✦ ";font-size:18px}
+button{border:0;border-radius:13px;padding:11px 17px;color:white;background:linear-gradient(110deg,var(--pink),var(--violet));font-weight:750;font-size:13px;cursor:pointer;box-shadow:0 7px 24px rgba(139,92,246,.2);transition:transform .22s,filter .22s,box-shadow .22s}button:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 10px 28px rgba(139,92,246,.3)}button:active{transform:scale(.97)}button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+input,textarea{width:100%;padding:14px 15px;margin:8px 0;background:rgba(9,10,24,.8);color:#fff;border:1px solid rgba(255,255,255,.11);border-radius:13px;outline:none;font:inherit;transition:border .2s,box-shadow .2s}input:focus,textarea:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(139,92,246,.13)}input::placeholder,textarea::placeholder{color:#777790}input[type=file]{padding:10px;color:var(--muted)}label{display:block;margin-top:12px;color:#c7c5dc;font-size:12px;font-weight:700;letter-spacing:.4px}
+.container{position:relative;z-index:1;width:min(100% - 32px,760px);margin:34px auto 80px;padding:0}.panel,.post{background:linear-gradient(145deg,rgba(28,28,51,.88),rgba(16,16,31,.92));border:1px solid var(--line);border-radius:var(--radius);padding:23px;margin-bottom:22px;box-shadow:0 18px 55px rgba(0,0,0,.2);backdrop-filter:blur(16px)}
+#authPanel{max-width:510px;margin:48px auto 34px;padding:clamp(24px,5vw,38px);position:relative;overflow:hidden}#authPanel:after{content:"✧";position:absolute;right:22px;top:10px;font-size:76px;color:rgba(167,139,250,.12);pointer-events:none}h2{font-size:22px;letter-spacing:-.6px;margin:0 0 9px;color:#f4eaff}#authPanel h2{font-size:29px}#authPanel>p{color:var(--muted);margin:0 0 20px}.eyebrow{display:inline-flex;align-items:center;gap:7px;color:#d8b4fe;background:rgba(139,92,246,.13);border:1px solid rgba(167,139,250,.2);padding:7px 11px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:15px}.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#a78bfa;box-shadow:0 0 12px #a78bfa}
+#signupBtn,#loginBtn{width:calc(50% - 7px);margin:12px 2px 0}#loginBtn{background:rgba(255,255,255,.07);border:1px solid var(--line);box-shadow:none}#authMsg,#uploadMsg{overflow-wrap:anywhere;color:#c4b5fd;font-size:13px;min-height:18px}
+#adminPanel{border-color:rgba(255,77,184,.22);background:linear-gradient(145deg,rgba(48,25,57,.8),rgba(20,18,39,.94))}#uploadBtn{margin-top:15px;width:100%;padding:14px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:32px 2px 16px}.section-head h2{font-size:25px;margin:0}.section-head p{color:var(--muted);font-size:12px;margin:5px 0 0}.section-tag{font-size:11px;color:#c4b5fd;background:rgba(139,92,246,.12);padding:7px 10px;border-radius:99px;border:1px solid rgba(139,92,246,.2);white-space:nowrap}
+.post{padding:16px;margin-bottom:18px;overflow:hidden;animation:rise .5s ease both}.post-header{display:flex;align-items:center;gap:11px;margin:2px 2px 14px}.post-header b{font-size:14px;letter-spacing:.1px}.avatar,.post-header img{width:43px;height:43px;min-width:43px;border-radius:50%;background:linear-gradient(135deg,#ff70c8,#8b5cf6 55%,#48d9ff);display:flex;align-items:center;justify-content:center;font-weight:850;border:2px solid rgba(255,255,255,.2);object-fit:cover}.post>img{display:block;width:100%;max-height:650px;object-fit:contain;background:#080811;border-radius:16px;border:1px solid rgba(255,255,255,.06)}.caption{margin:14px 3px;color:#e9e7f5;line-height:1.55;overflow-wrap:anywhere;font-size:14px}.post button{margin:8px 5px 2px 0}.post>p{color:#aaa7c2;font-size:12px;margin:9px 3px}.post input{margin-top:12px}.post>div:last-child p{font-size:12px;color:#c7c3db;background:rgba(255,255,255,.035);padding:9px 11px;border-radius:10px;margin:6px 0}.hidden{display:none!important}#feed:empty:after{content:"The feed is quiet for now. Be the first to share a vibe ✨";display:block;color:var(--muted);text-align:center;padding:36px 12px;border:1px dashed var(--line);border-radius:18px}.empty-state{color:var(--muted);text-align:center;padding:35px 15px;border:1px dashed var(--line);border-radius:18px}
+footer{text-align:center;color:#77758e;font-size:11px;padding:12px 0 35px}footer span{background:linear-gradient(90deg,#ff70c8,#a78bfa);-webkit-background-clip:text;color:transparent;font-weight:800}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@media(min-width:800px){.container{margin-top:42px}.post{padding:19px}}@media(max-width:520px){header{padding:13px 17px}.logo{font-size:22px}.container{width:min(100% - 22px,760px);margin-top:22px}.panel{padding:19px;border-radius:19px}#authPanel{margin-top:28px}.post{padding:11px;border-radius:18px}.post>img{border-radius:13px}.section-head h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
 </head>
 
 <body>
 
 <header>
-<div class="logo">InstaVibe ✨</div>
-<button id="logoutBtn" class="hidden">Logout</button>
+<div class="logo">InstaVibe</div>
+<button id="logoutBtn" class="hidden">↗ Logout</button>
 </header>
 
-<div class="container">
+<main class="container">
 
 <div class="panel" id="authPanel">
-<h2>Welcome to InstaVibe</h2>
-<p>Create account or login</p>
+<div class="eyebrow">Your people · Your moments</div>
+<h2>Welcome to InstaVibe ✨</h2>
+<p>A little corner of the internet to share your vibe.</p>
 <input id="username" placeholder="Username (for signup)">
 <input id="email" type="email" placeholder="Email">
 <input id="password" type="password" placeholder="Password">
@@ -58,10 +58,13 @@ h2{color:#dd7aff}
 <p id="uploadMsg"></p>
 </div>
 
-<h2>Explore Feed 🌍</h2>
-<div id="feed">Loading posts...</div>
-
+<div class="section-head">
+  <div><h2>Explore the feed <span style="color:#c084fc">✦</span></h2><p>Fresh moments from the InstaVibe community</p></div>
+  <span class="section-tag">🌍 COMMUNITY</span>
 </div>
+<div id="feed">Loading posts...</div>
+<footer>Made with <span>✦ InstaVibe</span> · Share a little joy.</footer>
+</main>
 
 <script type="module">
 
@@ -512,7 +515,7 @@ async function loadFeed(){
         });
 
         if(snap.empty){
-            feed.textContent = "No posts yet!";
+            feed.innerHTML = '<div class="empty-state">✦<br><br>No posts yet — the first vibe is waiting to be shared.</div>';
         }
 
     }catch(e){
