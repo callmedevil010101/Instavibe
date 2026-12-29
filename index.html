@@ -70,7 +70,7 @@ input,textarea{width:100%;padding:14px 15px;margin:8px 0;background:var(--bg);co
 </div>
 <div id="feed">Loading posts...</div>
 <div class="credit-strip" aria-label="Creator credits"><div class="credit-track"><span>Crafted with creativity by <strong>callmedevildad</strong> ✦</span><span>Made with <strong>InstaVibe</strong> · Built to share good vibes ✨</span><span>Crafted with creativity by <strong>callmedevildad</strong> ✦</span><span>Made with <strong>InstaVibe</strong> · Built to share good vibes ✨</span></div></div>
-<footer>Made with <span>✦ InstaVibe</span> · Created by <span>callmedevildad</span> · Share a little joy.</footer>
+<footer>Made with <span>✦ InstaVibe</span> · Created by <span>callmedevildad</span> · Share a little joy.<p><strong>Disclaimer:</strong> This website is made for fun, entertainment, and creative expression. We do not intend to hurt, insult, discriminate against, or disrespect anyone’s emotions, identity, beliefs, or personal feelings. Please treat everyone respectfully and avoid abusive or hateful content.</p></footer>
 </main>
 
 <script type="module">
@@ -94,6 +94,12 @@ const configured = !SUPABASE_URL.startsWith("PASTE_") &&
                    !SUPABASE_ANON_KEY.startsWith("PASTE_");
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let currentUser = null;
+// Stable anonymous browser identity for public likes/comments (not an authentication credential).
+let visitorId = localStorage.getItem("instavibe-visitor-id");
+if (!visitorId) {
+  visitorId = (crypto.randomUUID ? crypto.randomUUID() : "visitor-" + Date.now() + "-" + Math.random().toString(36).slice(2));
+  localStorage.setItem("instavibe-visitor-id", visitorId);
+}
 
 const root = document.documentElement;
 const savedTheme = localStorage.getItem("instavibe-theme") || "light";
@@ -296,15 +302,15 @@ async function loadFeed() {
     async function refreshPostInteractions() {
       const [{data:likes, error:likeError}, {data:comments, error:commentError}] =
         await Promise.all([
-          supabase.from("post_likes").select("user_id").eq("post_id", p.id),
-          supabase.from("post_comments").select("id,user_id,username,body,created_at")
+          supabase.from("post_likes").select("visitor_id").eq("post_id", p.id),
+          supabase.from("post_comments").select("id,username,body,created_at")
             .eq("post_id", p.id).order("created_at", {ascending:true})
         ]);
       if (likeError || commentError) {
         likesLine.textContent = "Could not load post interactions.";
         return;
       }
-      const liked = !!currentUser && likes.some(x => x.user_id === currentUser.id);
+      const liked = likes.some(x => x.visitor_id === visitorId);
       likeBtn.textContent = liked ? "❤️ Liked" : "🤍 Like";
       likesLine.textContent = "❤️ " + likes.length + " Likes";
       commentsBox.innerHTML = "";
@@ -315,26 +321,26 @@ async function loadFeed() {
       }
     }
     likeBtn.onclick = async () => {
-      if (!currentUser) return alert("Login to like.");
       likeBtn.disabled = true;
       const {data:existing, error:findError} = await supabase.from("post_likes")
-        .select("user_id").eq("post_id",p.id).eq("user_id",currentUser.id).maybeSingle();
+        .select("visitor_id").eq("post_id",p.id).eq("visitor_id",visitorId).maybeSingle();
       if (findError) { alert(findError.message); likeBtn.disabled = false; return; }
       const result = existing
-        ? await supabase.from("post_likes").delete().eq("post_id",p.id).eq("user_id",currentUser.id)
-        : await supabase.from("post_likes").insert({post_id:p.id,user_id:currentUser.id});
+        ? await supabase.from("post_likes").delete().eq("post_id",p.id).eq("visitor_id",visitorId)
+        : await supabase.from("post_likes").insert({post_id:p.id,visitor_id:visitorId,user_id:currentUser?.id || null});
       if (result.error) alert(result.error.message);
       await refreshPostInteractions();
       likeBtn.disabled = false;
     };
     commentBtn.onclick = async () => {
-      if (!currentUser) return alert("Login to comment.");
       const body = commentInput.value.trim();
       if (!body) return;
+      if (body.length > 500) return alert("Comment must be 500 characters or fewer.");
       commentBtn.disabled = true;
+      const guestName = "Anonymous_" + visitorId.slice(0, 5);
       const {error:commentError} = await supabase.from("post_comments").insert({
-        post_id:p.id, user_id:currentUser.id,
-        username:currentUser.user_metadata?.username || currentUser.email || "User",
+        post_id:p.id, user_id:currentUser?.id || null, visitor_id:visitorId,
+        username:currentUser?.user_metadata?.username || guestName,
         body
       });
       if (commentError) alert(commentError.message);
@@ -343,7 +349,19 @@ async function loadFeed() {
       commentBtn.disabled = false;
     };
 
-    post.append(header,image,caption,likeBtn,likesLine,commentInput,commentBtn,commentsBox);
+    const shareBtn = document.createElement("button");
+    shareBtn.textContent = "↗ Share post";
+    shareBtn.onclick = async () => {
+      const shareUrl = window.location.href.split("#")[0] + "#post-" + p.id;
+      const shareData = {title: "InstaVibe post", text: p.caption || "Check out this vibe!", url: shareUrl};
+      try {
+        if (navigator.share) await navigator.share(shareData);
+        else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(shareUrl); alert("Post link copied!"); }
+        else prompt("Copy this post link:", shareUrl);
+      } catch (e) { if (e.name !== "AbortError") alert("Could not share this post."); }
+    };
+    post.id = "post-" + p.id;
+    post.append(header,image,caption,likeBtn,likesLine,commentInput,commentBtn,commentsBox,shareBtn);
     feed.appendChild(post);
     await refreshPostInteractions();
   }
