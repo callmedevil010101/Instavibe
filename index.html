@@ -292,6 +292,7 @@ async function loadFeed() {
     caption.className = "caption"; caption.textContent = p.caption || "";
 
     const likeBtn = document.createElement("button");
+    likeBtn.title = "Every tap adds another like";
     const likesLine = document.createElement("p");
     const commentInput = document.createElement("input");
     commentInput.placeholder = "Write a comment...";
@@ -300,35 +301,39 @@ async function loadFeed() {
     const commentsBox = document.createElement("div");
 
     async function refreshPostInteractions() {
-      const [{data:likes, error:likeError}, {data:comments, error:commentError}] =
-        await Promise.all([
-          supabase.from("post_likes").select("visitor_id").eq("post_id", p.id),
-          supabase.from("post_comments").select("id,username,body,created_at")
-            .eq("post_id", p.id).order("created_at", {ascending:true})
-        ]);
-      if (likeError || commentError) {
-        likesLine.textContent = "Could not load post interactions.";
+      const [likesResult, legacyLikesResult, anonymousCommentsResult, oldCommentsResult] = await Promise.all([
+        supabase.from("post_reactions").select("id", {count:"exact", head:true}).eq("post_id", p.id),
+        supabase.from("post_likes").select("post_id", {count:"exact", head:true}).eq("post_id", p.id),
+        supabase.from("post_anonymous_comments").select("id,username,body,created_at")
+          .eq("post_id", p.id).order("created_at", {ascending:true}),
+        supabase.from("post_comments").select("id,username,body,created_at")
+          .eq("post_id", p.id).order("created_at", {ascending:true})
+      ]);
+      const {count:likeCount, error:likeError} = likesResult;
+      const {count:legacyLikeCount, error:legacyLikeError} = legacyLikesResult;
+      const {data:anonymousComments, error:anonymousError} = anonymousCommentsResult;
+      const {data:oldComments, error:oldCommentsError} = oldCommentsResult;
+      if (likeError || legacyLikeError || anonymousError || oldCommentsError) {
+        likesLine.textContent = "Could not load post interactions: " + (likeError?.message || legacyLikeError?.message || anonymousError?.message || oldCommentsError?.message || "Unknown error");
         return;
       }
-      const liked = likes.some(x => x.visitor_id === visitorId);
-      likeBtn.textContent = liked ? "❤️ Liked" : "🤍 Like";
-      likesLine.textContent = "❤️ " + likes.length + " Likes";
+      likeBtn.textContent = "❤️ Like";
+      likesLine.textContent = "❤️ " + ((likeCount ?? 0) + (legacyLikeCount ?? 0)) + " Likes";
       commentsBox.innerHTML = "";
+      const comments = [...(oldComments || []), ...(anonymousComments || [])]
+        .sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
       for (const c of comments) {
         const line = document.createElement("p");
-        line.textContent = (c.username || "User") + ": " + c.body;
+        line.textContent = (c.username || "Anonymous") + ": " + c.body;
         commentsBox.appendChild(line);
       }
     }
     likeBtn.onclick = async () => {
       likeBtn.disabled = true;
-      const {data:existing, error:findError} = await supabase.from("post_likes")
-        .select("visitor_id").eq("post_id",p.id).eq("visitor_id",visitorId).maybeSingle();
-      if (findError) { alert(findError.message); likeBtn.disabled = false; return; }
-      const result = existing
-        ? await supabase.from("post_likes").delete().eq("post_id",p.id).eq("visitor_id",visitorId)
-        : await supabase.from("post_likes").insert({post_id:p.id,visitor_id:visitorId,user_id:currentUser?.id || null});
-      if (result.error) alert(result.error.message);
+      const {error} = await supabase.from("post_reactions").insert({
+        post_id:p.id, visitor_id:visitorId
+      });
+      if (error) alert("Like could not be saved: " + error.message);
       await refreshPostInteractions();
       likeBtn.disabled = false;
     };
@@ -338,12 +343,12 @@ async function loadFeed() {
       if (body.length > 500) return alert("Comment must be 500 characters or fewer.");
       commentBtn.disabled = true;
       const guestName = "Anonymous_" + visitorId.slice(0, 5);
-      const {error:commentError} = await supabase.from("post_comments").insert({
-        post_id:p.id, user_id:currentUser?.id || null, visitor_id:visitorId,
+      const {error:commentError} = await supabase.from("post_anonymous_comments").insert({
+        post_id:p.id, visitor_id:visitorId,
         username:currentUser?.user_metadata?.username || guestName,
         body
       });
-      if (commentError) alert(commentError.message);
+      if (commentError) alert("Comment could not be saved: " + commentError.message);
       else commentInput.value = "";
       await refreshPostInteractions();
       commentBtn.disabled = false;
