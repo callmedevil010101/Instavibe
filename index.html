@@ -14,7 +14,10 @@ header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-
 button{border:0;border-radius:13px;padding:11px 17px;color:white;background:linear-gradient(110deg,var(--pink),var(--violet));font-weight:780;font-size:13px;cursor:pointer;box-shadow:0 7px 24px rgba(121,85,232,.18);transition:transform .22s,filter .22s,box-shadow .22s}button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 10px 28px rgba(121,85,232,.25)}button:active{transform:scale(.97)}button:disabled{opacity:.5;cursor:not-allowed;transform:none}
 input,textarea{width:100%;padding:14px 15px;margin:8px 0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:13px;outline:none;font:inherit;transition:border .2s,box-shadow .2s}input:focus,textarea:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(139,92,246,.13)}input::placeholder,textarea::placeholder{color:var(--muted)}input[type=file]{padding:10px;color:var(--muted)}label{display:block;margin-top:12px;color:var(--muted);font-size:12px;font-weight:750;letter-spacing:.4px}
 .container{position:relative;z-index:1;width:min(100% - 32px,790px);margin:34px auto 70px}.panel,.post{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:23px;margin-bottom:22px;box-shadow:var(--shadow);backdrop-filter:blur(16px)}#authPanel{max-width:510px;margin:22px auto 34px;padding:clamp(24px,5vw,38px);position:relative;overflow:hidden}#authPanel:after{content:"✧";position:absolute;right:22px;top:10px;font-size:76px;color:rgba(167,139,250,.12);pointer-events:none}h2{font-size:22px;letter-spacing:-.6px;margin:0 0 9px;color:var(--ink)}#authPanel h2{font-size:29px}#authPanel>p{color:var(--muted);margin:0 0 20px}.eyebrow{display:inline-flex;align-items:center;gap:7px;color:#7955e8;background:rgba(139,92,246,.1);border:1px solid rgba(167,139,250,.2);padding:7px 11px;border-radius:99px;font-size:11px;font-weight:850;letter-spacing:1px;text-transform:uppercase;margin-bottom:15px}.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#a78bfa;box-shadow:0 0 12px #a78bfa}#signupBtn,#loginBtn{width:calc(50% - 7px);margin:12px 2px 0}#loginBtn{background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:none}#authMsg,#uploadMsg{overflow-wrap:anywhere;color:#7955e8;font-size:13px;min-height:18px}#adminPanel{border-color:rgba(236,72,153,.22);background:var(--surface)}#uploadBtn{margin-top:15px;width:100%;padding:14px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:32px 2px 16px}.section-head h2{font-size:25px;margin:0}.section-head p{color:var(--muted);font-size:12px;margin:5px 0 0}.section-tag{font-size:11px;color:#7955e8;background:rgba(139,92,246,.1);padding:7px 10px;border-radius:99px;border:1px solid rgba(139,92,246,.18);white-space:nowrap}
-.post{padding:17px;margin-bottom:18px;overflow:hidden;animation:rise .5s ease both}.post-header{display:flex;align-items:center;gap:11px;margin:2px 2px 14px}.post-header b{font-size:14px}.avatar,.post-header img{width:43px;height:43px;min-width:43px;border-radius:50%;background:linear-gradient(135deg,#ff70c8,#8b5cf6 55%,#48d9ff);display:flex;align-items:center;justify-content:center;font-weight:850;border:2px solid rgba(139,92,246,.2);object-fit:cover}.post>img{display:block;width:100%;max-height:650px;object-fit:contain;background:rgba(120,110,150,.06);border-radius:16px;border:1px solid var(--line)}.caption{margin:14px 3px;color:var(--ink);line-height:1.6;overflow-wrap:anywhere;font-size:14px}.post button{margin:8px 5px 2px 0}.post>p{color:var(--muted);font-size:12px;margin:9px 3px}.post input{margin-top:12px}.post>div:last-child p{font-size:12px;color:var(--muted);background:rgba(121,85,232,.06);padding:9px 11px;border-radius:10px;margin:6px 0}.hidden{display:none!important}#feed:empty:after{content:"The feed is quiet for now. Be the first to share a vibe ✨";display:block;color:var(--muted);text-align:center;padding:36px 12px;border:1px dashed var(--line);border-radius:18px}.empty-state{color:var(--muted);text-align:center;padding:35px 15px;border:1px dashed var(--line);border-radius:18px}
+.post{padding:17px;margin-bottom:18px;overflow:hidden;animation:rise .5s ease both}.post-header{display:flex;align-items:center;gap:11px;margin:2px 2px 14px}.post-header b{font-size:14px}.avatar,.post-header img{width:43px;height:43px;min-width:43px;border-radius:50%;background:linear-gradient(135deg,#ff70c8,#8b5cf6 55%,#48d9ff);display:flex;align-items:center;justify-content:center;font-weight:850;border:2px solid rgba(139,92,246,.2);object-fit:cover}.post>img{display:block;width:100%;max-height:650px;object-fit:contain;background:rgba(120,110,150,.06);border-radius:16px;border:1px solid var(--line)}.caption{margin:14px 3px;color:var(--ink);line-height:1.6;overflow-wrap:anywhere;font-size:14px}.post button{margin:8px 5px 2px 0}
+.post .like-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-width:112px;min-height:44px;padding:12px 18px;margin:12px 8px 4px 0;background:linear-gradient(110deg,#f43f5e,#db2777)!important;color:#fff!important;font-size:14px;font-weight:850;line-height:1;border:1px solid rgba(255,255,255,.25);border-radius:14px;box-shadow:0 6px 18px rgba(219,39,119,.28);visibility:visible;opacity:1}
+.post .like-btn:before{content:"♥";font-size:17px}
+.post .like-btn:disabled{opacity:.65}.post>p{color:var(--muted);font-size:12px;margin:9px 3px}.post input{margin-top:12px}.post>div:last-child p{font-size:12px;color:var(--muted);background:rgba(121,85,232,.06);padding:9px 11px;border-radius:10px;margin:6px 0}.hidden{display:none!important}#feed:empty:after{content:"The feed is quiet for now. Be the first to share a vibe ✨";display:block;color:var(--muted);text-align:center;padding:36px 12px;border:1px dashed var(--line);border-radius:18px}.empty-state{color:var(--muted);text-align:center;padding:35px 15px;border:1px dashed var(--line);border-radius:18px}
 .credit-strip{overflow:hidden;white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:11px 0;margin:20px 0 12px;color:var(--muted);font-size:12px}.credit-track{display:inline-block;min-width:200%;animation:credits 22s linear infinite}.credit-track span{display:inline-block;padding:0 30px}.credit-track strong{color:#7955e8}.credit-strip:hover .credit-track{animation-play-state:paused}footer{text-align:center;color:var(--muted);font-size:11px;padding:8px 0 35px}footer span{background:linear-gradient(90deg,#ec4899,#7955e8);-webkit-background-clip:text;color:transparent;font-weight:850}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes credits{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(min-width:800px){.container{margin-top:42px}.post{padding:19px}}@media(max-width:520px){header{padding:12px 14px}.logo{font-size:21px}.container{width:min(100% - 22px,790px);margin-top:22px}.panel{padding:19px;border-radius:19px}.post{padding:11px;border-radius:18px}.post>img{border-radius:13px}.section-head h2{font-size:22px}.theme-btn{padding:10px}.menu-btn{padding:10px 12px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
@@ -292,7 +295,11 @@ async function loadFeed() {
     caption.className = "caption"; caption.textContent = p.caption || "";
 
     const likeBtn = document.createElement("button");
+    likeBtn.type = "button";
+    likeBtn.className = "like-btn";
+    likeBtn.textContent = "Like";
     likeBtn.title = "Every tap adds another like";
+    likeBtn.setAttribute("aria-label", "Like this post");
     const likesLine = document.createElement("p");
     const commentInput = document.createElement("input");
     commentInput.placeholder = "Write a comment...";
@@ -301,6 +308,8 @@ async function loadFeed() {
     const commentsBox = document.createElement("div");
 
     async function refreshPostInteractions() {
+      // Keep the Like control visible even if comments have a separate RLS error.
+      likeBtn.textContent = "Like";
       const [likesResult, legacyLikesResult, anonymousCommentsResult, oldCommentsResult] = await Promise.all([
         supabase.from("post_reactions").select("id", {count:"exact", head:true}).eq("post_id", p.id),
         supabase.from("post_likes").select("post_id", {count:"exact", head:true}).eq("post_id", p.id),
@@ -309,23 +318,26 @@ async function loadFeed() {
         supabase.from("post_comments").select("id,username,body,created_at")
           .eq("post_id", p.id).order("created_at", {ascending:true})
       ]);
-      const {count:likeCount, error:likeError} = likesResult;
-      const {count:legacyLikeCount, error:legacyLikeError} = legacyLikesResult;
-      const {data:anonymousComments, error:anonymousError} = anonymousCommentsResult;
-      const {data:oldComments, error:oldCommentsError} = oldCommentsResult;
-      if (likeError || legacyLikeError || anonymousError || oldCommentsError) {
-        likesLine.textContent = "Could not load post interactions: " + (likeError?.message || legacyLikeError?.message || anonymousError?.message || oldCommentsError?.message || "Unknown error");
-        return;
+      const likeErrors = [likesResult.error, legacyLikesResult.error].filter(Boolean);
+      if (likeErrors.length) {
+        likesLine.textContent = "Like count unavailable: " + likeErrors[0].message;
+      } else {
+        likesLine.textContent = "❤️ " + ((likesResult.count ?? 0) + (legacyLikesResult.count ?? 0)) + " Likes";
       }
-      likeBtn.textContent = "❤️ Like";
-      likesLine.textContent = "❤️ " + ((likeCount ?? 0) + (legacyLikeCount ?? 0)) + " Likes";
       commentsBox.innerHTML = "";
-      const comments = [...(oldComments || []), ...(anonymousComments || [])]
-        .sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
-      for (const c of comments) {
-        const line = document.createElement("p");
-        line.textContent = (c.username || "Anonymous") + ": " + c.body;
-        commentsBox.appendChild(line);
+      const commentErrors = [anonymousCommentsResult.error, oldCommentsResult.error].filter(Boolean);
+      if (commentErrors.length) {
+        const errorLine = document.createElement("p");
+        errorLine.textContent = "Comments unavailable: " + commentErrors[0].message;
+        commentsBox.appendChild(errorLine);
+      } else {
+        const comments = [...(oldCommentsResult.data || []), ...(anonymousCommentsResult.data || [])]
+          .sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
+        for (const c of comments) {
+          const line = document.createElement("p");
+          line.textContent = (c.username || "Anonymous") + ": " + c.body;
+          commentsBox.appendChild(line);
+        }
       }
     }
     likeBtn.onclick = async () => {
