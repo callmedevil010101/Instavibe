@@ -21,6 +21,18 @@ input,textarea{width:100%;padding:14px 15px;margin:8px 0;background:var(--bg);co
 .credit-strip{overflow:hidden;white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:11px 0;margin:20px 0 12px;color:var(--muted);font-size:12px}.credit-track{display:inline-block;min-width:200%;animation:credits 22s linear infinite}.credit-track span{display:inline-block;padding:0 30px}.credit-track strong{color:#7955e8}.credit-strip:hover .credit-track{animation-play-state:paused}footer{text-align:center;color:var(--muted);font-size:11px;padding:8px 0 35px}footer span{background:linear-gradient(90deg,#ec4899,#7955e8);-webkit-background-clip:text;color:transparent;font-weight:850}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes credits{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(min-width:800px){.container{margin-top:42px}.post{padding:19px}}@media(max-width:520px){header{padding:12px 14px}.logo{font-size:21px}.container{width:min(100% - 22px,790px);margin-top:22px}.panel{padding:19px;border-radius:19px}.post{padding:11px;border-radius:18px}.post>img{border-radius:13px}.section-head h2{font-size:22px}.theme-btn{padding:10px}.menu-btn{padding:10px 12px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
+
+/* Admin-only post management */
+.admin-post-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 2px 4px;padding:10px;border:1px solid rgba(236,72,153,.2);border-radius:13px;background:rgba(236,72,153,.055)}
+.admin-post-tools button{margin:0!important}
+.admin-edit-btn{background:linear-gradient(110deg,#7955e8,#16b9d4)}
+.admin-delete-btn{background:linear-gradient(110deg,#ef4444,#be123c)}
+.admin-edit-box{margin:10px 0;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.admin-edit-box textarea{min-height:100px}
+.admin-edit-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-edit-actions button{margin:0!important}
+.admin-edit-status{font-size:12px;color:var(--muted);min-height:16px;margin:8px 0 0}
+
 /* Redesigned comment pop-up directly beneath each photo */
 .comment-toggle{display:flex;align-items:center;gap:8px;width:100%;justify-content:center;margin:12px 0 0!important;padding:11px 14px;border:1px solid rgba(139,92,246,.25);border-radius:13px;background:linear-gradient(100deg,rgba(236,72,153,.12),rgba(121,85,232,.13));color:var(--ink);box-shadow:none;font-weight:850}
 .comment-toggle .comment-count{font-size:11px;color:var(--muted);font-weight:700}
@@ -697,6 +709,98 @@ async function loadFeed() {
       } catch (e) { if (e.name !== "AbortError") alert("Could not share this post."); }
     };
     post.id = "post-" + p.id;
+    // Only the configured Admin account receives edit/delete controls.
+    if (isAdmin()) {
+      const tools = document.createElement("div");
+      tools.className = "admin-post-tools";
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "admin-edit-btn";
+      editBtn.textContent = "✏️ Edit post";
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "admin-delete-btn";
+      deleteBtn.textContent = "🗑️ Delete post";
+      const editor = document.createElement("div");
+      editor.className = "admin-edit-box";
+      editor.hidden = true;
+      const editCaption = document.createElement("textarea");
+      editCaption.value = p.caption || "";
+      editCaption.maxLength = 5000;
+      editCaption.placeholder = "Edit post text / caption...";
+      const photoLabel = document.createElement("label");
+      photoLabel.textContent = "Replace post photo (optional)";
+      const replacementPhoto = document.createElement("input");
+      replacementPhoto.type = "file";
+      replacementPhoto.accept = "image/*";
+      const actions = document.createElement("div");
+      actions.className = "admin-edit-actions";
+      const saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.textContent = "💾 Save changes";
+      const cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.textContent = "Cancel";
+      cancelBtn.style.background = "var(--panel)";
+      cancelBtn.style.color = "var(--ink)";
+      cancelBtn.style.border = "1px solid var(--line)";
+      const status = document.createElement("p");
+      status.className = "admin-edit-status";
+      actions.append(saveBtn,cancelBtn);
+      editor.append(editCaption,photoLabel,replacementPhoto,actions,status);
+      tools.append(editBtn,deleteBtn);
+      post.append(tools,editor);
+
+      editBtn.onclick = () => {
+        if (!isAdmin()) return alert("Admin only.");
+        editor.hidden = !editor.hidden;
+        if (!editor.hidden) editCaption.focus();
+      };
+      cancelBtn.onclick = () => {
+        editCaption.value = p.caption || "";
+        replacementPhoto.value = "";
+        status.textContent = "";
+        editor.hidden = true;
+      };
+      saveBtn.onclick = async () => {
+        if (!isAdmin()) return alert("Admin only.");
+        const nextCaption = editCaption.value.trim();
+        const photoFile = replacementPhoto.files[0];
+        if (photoFile && (!photoFile.type.startsWith("image/") || photoFile.size > 5*1024*1024)) {
+          status.textContent = "Choose an image under 5 MB.";
+          return;
+        }
+        saveBtn.disabled = true;
+        status.textContent = photoFile ? "Uploading replacement photo..." : "Saving caption...";
+        try {
+          const changes = {caption: nextCaption};
+          if (photoFile) changes.image_url = await uploadToCloudinary(photoFile);
+          const {error:updateError} = await supabase.from("posts")
+            .update(changes).eq("id",p.id);
+          if (updateError) throw updateError;
+          status.textContent = "Post updated successfully ✨";
+          await loadFeed();
+        } catch (err) {
+          status.textContent = "Update failed: " + err.message;
+        } finally {
+          saveBtn.disabled = false;
+        }
+      };
+      deleteBtn.onclick = async () => {
+        if (!isAdmin()) return alert("Admin only.");
+        if (!confirm("Delete this post permanently? This cannot be undone.")) return;
+        deleteBtn.disabled = true;
+        try {
+          const {error:deleteError} = await supabase.from("posts").delete().eq("id",p.id);
+          if (deleteError) throw deleteError;
+          await loadFeed();
+        } catch (err) {
+          alert("Delete failed: " + err.message);
+          deleteBtn.disabled = false;
+        }
+      };
+    }
+
     post.append(header,image,commentToggle,commentPanel,caption,likeBtn,likesLine,shareBtn);
     feed.appendChild(post);
     await refreshPostInteractions();
