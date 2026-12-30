@@ -33,7 +33,7 @@ input,textarea{width:100%;padding:14px 15px;margin:8px 0;background:var(--bg);co
 .comment-bubble:nth-child(3n){background:linear-gradient(110deg,rgba(251,191,36,.12),rgba(236,72,153,.10));border-color:rgba(236,72,153,.18)}
 .comment-author{display:block;font-size:11px;font-weight:900;margin-bottom:3px;color:#a855f7}
 .comment-mention,.caption-mention{color:#1685ef!important;font-weight:850;text-decoration:none}
-.comment-mention:hover,.caption-mention:hover{text-decoration:underline}.whatsapp-number{color:#16a34a!important;font-weight:850;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.whatsapp-number:hover{filter:brightness(.85)}
+.comment-mention:hover,.caption-mention:hover{text-decoration:underline}
 .comment-compose{display:flex;gap:8px;align-items:center;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
 .comment-compose input{flex:1;min-width:0;margin:0;padding:11px 12px;border-radius:12px;font-size:13px}
 .comment-compose button{margin:0!important;white-space:nowrap;padding:11px 14px}
@@ -89,6 +89,29 @@ header{position:sticky;isolation:isolate;overflow:visible}
 @media(max-width:600px){.iv-meme-ticker{height:27px;margin-bottom:6px}.iv-meme-item{font-size:11px;padding:0 12px;gap:6px}.iv-meme-track{animation-duration:220s}}
 @media(prefers-reduced-motion:reduce){.iv-meme-track{animation:none;transform:none}}
 
+
+.iv-tabs{display:flex;gap:10px;margin:0 0 16px}
+.iv-tab{flex:1;background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.iv-tab.active{background:linear-gradient(110deg,var(--pink),var(--violet));color:#fff}
+.post{cursor:pointer}.post-header{cursor:pointer}.post-header b{color:#8b5cf6;text-decoration:underline;text-underline-offset:3px}
+.post-header .avatar,.post-header img{cursor:pointer}
+.iv-back{margin:0 0 16px;background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.iv-profile-summary{display:flex;align-items:center;gap:15px;margin:4px 0 22px}
+.iv-profile-summary img,.iv-profile-summary .avatar{width:76px;height:76px;min-width:76px;border-radius:50%;object-fit:cover}
+.iv-profile-summary h2{margin:0 0 5px}.iv-profile-summary p{margin:0;color:var(--muted);font-size:13px}
+.iv-profile-heading{border-top:1px solid var(--line);padding-top:17px}
+.iv-profile-posts,.iv-community-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.iv-mini-post,.iv-user-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:9px;cursor:pointer;min-width:0}
+.iv-mini-post img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:11px;display:block}
+.iv-mini-post strong{display:block;font-size:12px;margin:8px 2px 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iv-mini-post p{font-size:11px;color:var(--muted);margin:0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.iv-user-card{display:flex;align-items:center;gap:10px;padding:13px}
+.iv-user-card img,.iv-user-card .avatar{width:45px;height:45px;min-width:45px;border-radius:50%;object-fit:cover}
+.iv-user-card strong{display:block}.iv-user-card small{color:var(--muted)}
+.iv-post-modal{position:fixed;inset:0;z-index:100;background:rgba(7,7,20,.78);display:flex;align-items:center;justify-content:center;padding:18px}
+.iv-post-modal[hidden]{display:none}.iv-modal-card{width:min(100%,520px);max-height:90vh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:0 25px 80px #0008}
+.iv-modal-card img{width:100%;max-height:58vh;object-fit:contain;border-radius:13px}.iv-modal-card h3{margin:12px 2px 5px}.iv-modal-card p{margin:5px 2px 12px;color:var(--muted);line-height:1.5}
+@media(max-width:520px){.iv-profile-posts,.iv-community-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.iv-tabs{position:sticky;top:65px;z-index:10;background:var(--bg);padding:5px 0}}
 </style>
 </head>
 
@@ -164,6 +187,17 @@ header{position:sticky;isolation:isolate;overflow:visible}
   <div><h2>Explore the feed <span style="color:#c084fc">✦</span></h2><p>Fresh moments from the InstaVibe community</p></div>
   <span class="section-tag">🌍 COMMUNITY</span>
 </div>
+<div class="iv-tabs" role="tablist" aria-label="InstaVibe sections">
+  <button type="button" class="iv-tab active" id="feedTab">🏠 Feed</button>
+  <button type="button" class="iv-tab" id="communityTab">🌍 Community</button>
+</div>
+<section id="profileView" class="panel hidden" aria-live="polite">
+  <button type="button" id="backToFeed" class="iv-back">← Back</button>
+  <div id="profileSummary" class="iv-profile-summary"></div>
+  <h2 class="iv-profile-heading">Posts</h2>
+  <div id="profilePosts" class="iv-profile-posts"></div>
+</section>
+<div id="communityView" class="hidden"></div>
 <div id="feed">Loading posts...</div>
 <div class="credit-strip" aria-label="Creator credits"><div class="credit-track"><span>Crafted with creativity by <strong>callmedevildad</strong> ✦</span><span>Made with <strong>InstaVibe</strong> · Built to share good vibes ✨</span><span>Crafted with creativity by <strong>callmedevildad</strong> ✦</span><span>Made with <strong>InstaVibe</strong> · Built to share good vibes ✨</span></div></div>
 <footer>Made with <span>✦ InstaVibe</span> · Created by <span>callmedevildad</span> · Share a little joy.<p><strong>Disclaimer:</strong> This website is made for fun, entertainment, and creative expression. We do not intend to hurt, insult, discriminate against, or disrespect anyone’s emotions, identity, beliefs, or personal feelings. Please treat everyone respectfully and avoid abusive or hateful content.</p></footer>
@@ -185,7 +219,72 @@ const ADMIN_EMAIL = "callmedevil010101@gmail.com";
 const CLOUDINARY_CLOUD_NAME = "m0i3aics";
 const CLOUDINARY_UPLOAD_PRESET = "instavibe_upload";
 
+
 const $ = id => document.getElementById(id);
+let allPosts = [];
+let activeSection = "feed";
+function cleanUsername(value){ return String(value || "User").trim().replace(/^@/,"").toLocaleLowerCase(); }
+function showSection(section){
+  activeSection=section;
+  $("feed").classList.toggle("hidden",section!=="feed");
+  $("communityView").classList.toggle("hidden",section!=="community");
+  $("profileView").classList.add("hidden");
+  $("feedTab").classList.toggle("active",section==="feed");
+  $("communityTab").classList.toggle("active",section==="community");
+}
+function openProfile(username){
+  const key=cleanUsername(username);
+  const posts=allPosts.filter(x=>cleanUsername(x.username)===key);
+  if(!posts.length)return;
+  const first=posts[0], summary=$("profileSummary");
+  summary.innerHTML="";
+  const pic=document.createElement(first.profile_url?"img":"div");
+  if(first.profile_url){pic.src=first.profile_url;pic.alt=username+" profile photo";}
+  else {pic.className="avatar";pic.textContent=(username||"U")[0].toUpperCase();}
+  const details=document.createElement("div"), title=document.createElement("h2"), count=document.createElement("p");
+  title.textContent="@"+(first.username||"User");count.textContent=posts.length+" posts · InstaVibe profile";
+  details.append(title,count);summary.append(pic,details);
+  const grid=$("profilePosts");grid.innerHTML="";
+  posts.forEach(p=>{
+    const card=document.createElement("article");card.className="iv-mini-post";
+    const img=document.createElement("img");img.src=p.image_url;img.alt=p.caption||"Post";img.loading="lazy";
+    const heading=document.createElement("strong");heading.textContent=p.caption||"Untitled post";
+    const excerpt=document.createElement("p");excerpt.textContent=new Date(p.created_at).toLocaleString();
+    card.append(img,heading,excerpt);card.onclick=()=>openPostPopup(p);grid.append(card);
+  });
+  $("feed").classList.add("hidden");$("communityView").classList.add("hidden");
+  $("profileView").classList.remove("hidden");
+  $("feedTab").classList.remove("active");$("communityTab").classList.remove("active");
+  $("profileView").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function openPostPopup(p){
+  let modal=$("ivPostModal");
+  if(!modal){modal=document.createElement("div");modal.id="ivPostModal";modal.className="iv-post-modal";modal.hidden=true;
+    const card=document.createElement("div");card.className="iv-modal-card";
+    const close=document.createElement("button");close.textContent="✕ Close";close.className="iv-back";close.onclick=()=>modal.hidden=true;
+    const title=document.createElement("h3"),img=document.createElement("img"),caption=document.createElement("p");
+    card.append(close,title,img,caption);modal.append(card);modal.onclick=e=>{if(e.target===modal)modal.hidden=true;};document.body.append(modal);
+    modal._parts={title,img,caption};
+  }
+  modal._parts.title.textContent="@"+(p.username||"User")+" · "+(p.caption||"Post");
+  modal._parts.img.src=p.image_url;modal._parts.img.alt=p.caption||"Post image";
+  modal._parts.caption.textContent=p.caption||"";
+  modal.hidden=false;
+}
+$("feedTab").onclick=()=>showSection("feed");
+$("communityTab").onclick=()=>{showSection("community");renderCommunity();};
+$("backToFeed").onclick=()=>showSection("feed");
+function renderCommunity(){
+ const view=$("communityView");view.innerHTML="";
+ const heading=document.createElement("h2");heading.textContent="Community profiles";view.append(heading);
+ const grid=document.createElement("div");grid.className="iv-community-grid";
+ const map=new Map();allPosts.forEach(p=>{const k=cleanUsername(p.username);if(!map.has(k))map.set(k,[]);map.get(k).push(p);});
+ [...map.values()].forEach(posts=>{const p=posts[0],card=document.createElement("div");card.className="iv-user-card";
+  const pic=document.createElement(p.profile_url?"img":"div");if(p.profile_url){pic.src=p.profile_url;pic.alt="Profile";}else{pic.className="avatar";pic.textContent=(p.username||"U")[0].toUpperCase();}
+  const info=document.createElement("div"),name=document.createElement("strong"),count=document.createElement("small");name.textContent="@"+(p.username||"User");count.textContent=posts.length+" posts";info.append(name,count);card.append(pic,info);card.onclick=()=>openProfile(p.username);grid.append(card);
+ });view.append(grid);
+}
+
 const configured = !SUPABASE_URL.startsWith("PASTE_") &&
                    !SUPABASE_ANON_KEY.startsWith("PASTE_");
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
@@ -359,27 +458,13 @@ async function loadFeed() {
     .order("created_at", {ascending:false});
   if (error) { feed.textContent = "Feed error: " + error.message; return; }
   feed.innerHTML = "";
-
-  // Remove repeated database rows before rendering the feed.
-  const seenIds = new Set();
-  const seenContent = new Set();
-  const uniquePosts = (posts || []).filter(p => {
-    const id = p.id == null ? "" : String(p.id);
-    const image = String(p.image_url || "").trim().replace(/\\/g, "/").split("?")[0];
-    const captionText = String(p.caption || "").trim().replace(/\s+/g, " ").toLowerCase();
-    const signature = [String(p.user_id || "").toLowerCase(), image, captionText].join("|");
-    if ((id && seenIds.has(id)) || seenContent.has(signature)) return false;
-    if (id) seenIds.add(id);
-    seenContent.add(signature);
-    return true;
-  });
-
-  if (!uniquePosts.length) {
+  if (!posts?.length) {
     feed.innerHTML = '<div class="empty-state">✦<br><br>No posts yet — the first vibe is waiting to be shared.</div>';
     return;
   }
 
-  for (const p of uniquePosts) {
+  renderCommunity();
+  for (const p of posts) {
     const post = document.createElement("div");
     post.className = "post";
     const header = document.createElement("div");
@@ -396,6 +481,8 @@ async function loadFeed() {
     const name = document.createElement("b");
     name.textContent = p.username || "User";
     header.append(avatar, name);
+    header.onclick = event => { event.stopPropagation(); openProfile(p.username); };
+    header.title = "Open @"+(p.username||"User")+" profile";
 
     const image = document.createElement("img");
     image.src = p.image_url; image.alt = "Post image"; image.loading = "lazy";
@@ -438,41 +525,21 @@ async function loadFeed() {
     };
 
     function appendCommentText(target, body) {
-      // Instagram handles and international phone numbers become clickable.
-      const text = String(body || "");
-      const tokenPattern = /(@[A-Za-z0-9._]{1,30}|(?:\+\s?\d{1,3}|00\s?\d{1,3})[\s().-]*(?:\d[\s().-]*){7,14})/g;
-      let lastIndex = 0;
-
-      for (const match of text.matchAll(tokenPattern)) {
-        const index = match.index ?? 0;
-        if (index > lastIndex) target.appendChild(document.createTextNode(text.slice(lastIndex, index)));
-        const token = match[0];
-        const link = document.createElement("a");
-        link.textContent = token;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-
-        if (token.startsWith("@")) {
+      // Convert @handles into safe, clickable Instagram profile links.
+      const pieces = String(body || "").split(/(@[A-Za-z0-9._]{1,30})/g);
+      for (const piece of pieces) {
+        if (/^@[A-Za-z0-9._]{1,30}$/.test(piece)) {
+          const link = document.createElement("a");
           link.className = "comment-mention caption-mention";
-          link.href = "https://www.instagram.com/" + token.slice(1) + "/";
+          link.href = "https://www.instagram.com/" + piece.slice(1) + "/";
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = piece;
+          target.appendChild(link);
         } else {
-          let digits = token.replace(/\D/g, "");
-          if (digits.startsWith("00")) digits = digits.slice(2);
-          link.className = "whatsapp-number";
-          link.href = "https://wa.me/" + digits;
-          link.title = "Open WhatsApp chat";
-          link.setAttribute("aria-label", "Chat on WhatsApp: " + token);
-          link.addEventListener("click", event => {
-            if (digits.length < 8 || digits.length > 15) {
-              event.preventDefault();
-              alert("Please check this phone number, including its country code.");
-            }
-          });
+          target.appendChild(document.createTextNode(piece));
         }
-        target.appendChild(link);
-        lastIndex = index + token.length;
       }
-      if (lastIndex < text.length) target.appendChild(document.createTextNode(text.slice(lastIndex)));
     }
 
     async function refreshPostInteractions() {
