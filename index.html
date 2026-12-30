@@ -44,6 +44,7 @@ input,textarea{width:100%;padding:14px 15px;margin:8px 0;background:var(--bg);co
 .comment-bubble:nth-child(3n+2){background:linear-gradient(110deg,rgba(22,185,212,.12),rgba(59,130,246,.10));border-color:rgba(59,130,246,.18)}
 .comment-bubble:nth-child(3n){background:linear-gradient(110deg,rgba(251,191,36,.12),rgba(236,72,153,.10));border-color:rgba(236,72,153,.18)}
 .comment-author{display:block;font-size:11px;font-weight:900;margin-bottom:3px;color:#a855f7}
+.admin-comment-tools{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}.admin-comment-tools button{font-size:11px;padding:6px 9px;margin:0!important;box-shadow:none}.admin-comment-edit{background:linear-gradient(110deg,#7955e8,#16b9d4)}.admin-comment-delete{background:linear-gradient(110deg,#ef4444,#be123c)}
 .comment-mention,.caption-mention{color:#1685ef!important;font-weight:850;text-decoration:none}
 .comment-mention:hover,.caption-mention:hover{text-decoration:underline}
 .comment-compose{display:flex;gap:8px;align-items:center;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
@@ -647,8 +648,10 @@ async function loadFeed() {
         errorLine.textContent = "Comments couldn't load: " + commentErrors[0].message;
         commentsBox.appendChild(errorLine);
       } else {
-        const comments = [...(oldCommentsResult.data || []), ...(anonymousCommentsResult.data || [])]
-          .sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
+        const comments = [
+          ...(oldCommentsResult.data || []).map(c => ({...c, _table:"post_comments"})),
+          ...(anonymousCommentsResult.data || []).map(c => ({...c, _table:"post_anonymous_comments"}))
+        ].sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
         commentToggle.innerHTML = (commentPanel.hidden ? "💬 View comments" : "💬 Hide comments") +
           ' <span class="comment-count">· ' + comments.length + (comments.length === 1 ? " comment" : " comments") + "</span>";
         if (!comments.length) {
@@ -666,6 +669,40 @@ async function loadFeed() {
           const body = document.createElement("div");
           appendCommentText(body, c.body);
           bubble.append(author, body);
+          if (isAdmin()) {
+            const adminActions = document.createElement("div");
+            adminActions.className = "admin-comment-tools";
+            const editCommentBtn = document.createElement("button");
+            editCommentBtn.type = "button";
+            editCommentBtn.className = "admin-comment-edit";
+            editCommentBtn.textContent = "✏️ Edit";
+            editCommentBtn.onclick = async () => {
+              const revised = prompt("Edit this comment:", c.body || "");
+              if (revised === null) return;
+              const nextBody = revised.trim();
+              if (!nextBody) return alert("Comment cannot be empty.");
+              if (nextBody.length > 500) return alert("Comment must be 500 characters or fewer.");
+              editCommentBtn.disabled = true;
+              const {error:editError} = await supabase.from(c._table).update({body:nextBody}).eq("id", c.id).eq("post_id", p.id);
+              if (editError) alert("Comment could not be edited: " + editError.message);
+              else await refreshPostInteractions();
+              editCommentBtn.disabled = false;
+            };
+            const deleteCommentBtn = document.createElement("button");
+            deleteCommentBtn.type = "button";
+            deleteCommentBtn.className = "admin-comment-delete";
+            deleteCommentBtn.textContent = "🗑️ Delete";
+            deleteCommentBtn.onclick = async () => {
+              if (!confirm("Delete this comment permanently?")) return;
+              deleteCommentBtn.disabled = true;
+              const {error:deleteError} = await supabase.from(c._table).delete().eq("id", c.id).eq("post_id", p.id);
+              if (deleteError) alert("Comment could not be deleted: " + deleteError.message);
+              else await refreshPostInteractions();
+              deleteCommentBtn.disabled = false;
+            };
+            adminActions.append(editCommentBtn, deleteCommentBtn);
+            bubble.appendChild(adminActions);
+          }
           commentsBox.appendChild(bubble);
         }
         if (!commentPanel.hidden) commentsBox.scrollTop = commentsBox.scrollHeight;
